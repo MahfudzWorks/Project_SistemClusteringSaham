@@ -1,0 +1,145 @@
+STRUKTUR FOLDER
+
+StockCluster/
+│
+├── assets/
+│   ├── css/
+│   │   └── style.css
+│   │
+│   ├── js/
+│   │   ├── app.js
+│   │   └── chart.js
+│   │
+│   └── img/
+│       └── logo.png
+│
+├── config/
+│   ├── database.php
+│   └── config.php
+│
+├── database/
+│   └── stockcluster.sql
+│
+├── includes/
+│   ├── auth.php
+│   ├── header.php
+│   ├── navbar.php
+│   ├── sidebar.php
+│   ├── footer.php
+│   └── functions.php
+│
+├── modules/
+│   ├── dashboard/
+│   │   └── index.php
+│   │
+│   ├── saham/
+│   │   ├── index.php
+│   │   ├── tambah.php
+│   │   ├── edit.php
+│   │   ├── hapus.php
+│   │   └── import.php
+│   │
+│   ├── preprocessing/
+│   │   └── index.php
+│   │
+│   ├── normalisasi/
+│   │   └── index.php
+│   │
+│   ├── elbow/
+│   │   └── index.php
+│   │
+│   ├── clustering/
+│   │   ├── index.php
+│   │   ├── proses.php
+│   │   └── detail.php
+│   │
+│   ├── evaluasi/
+│   │   ├── dbi.php
+│   │   └── silhouette.php
+│   │
+│   └── hasil/
+│       └── index.php
+│
+├── algorithms/
+│   ├── KMeans.php
+│   ├── Normalization.php
+│   ├── Elbow.php
+│   ├── DaviesBouldin.php
+│   └── Silhouette.php
+│
+├── uploads/
+│   └── .gitkeep
+│
+├── index.php
+├── login.php
+├── register.php
+├── logout.php
+│
+└── README.md
+
+
+ALUR SISTEM
+
+                    ┌───────────────┐
+                    │     LOGIN     │
+                    └───────┬───────┘
+                            │
+                            ▼
+                    ┌───────────────┐
+                    │   DASHBOARD   │
+                    └───────┬───────┘
+                            │
+                            ▼
+                  ┌───────────────────┐
+                  │    DATA SAHAM     │
+                  │ Kode, Nama, PER,  │
+                  │ PBV, Sektor       │
+                  └─────────┬─────────┘
+                            │
+                            ▼
+                  ┌───────────────────┐
+                  │   PREPROCESSING   │
+                  │                   │
+                  │ - Data kosong     │
+                  │ - Data negatif    │
+                  │ - Data tidak valid │
+                  └─────────┬─────────┘
+                            │
+                            ▼
+                  ┌───────────────────┐
+                  │    NORMALISASI    │
+                  │     MIN - MAX     │
+                  └─────────┬─────────┘
+                            │
+                            ▼
+                  ┌───────────────────┐
+                  │       ELBOW       │
+                  │ menentukan nilai K│
+                  └─────────┬─────────┘
+                            │
+                            ▼
+                  ┌───────────────────┐
+                  │   K-MEANS         │
+                  │                   │
+                  │ Centroid          │
+                  │ Euclidean Distance│
+                  │ Cluster           │
+                  │ Iterasi           │
+                  └─────────┬─────────┘
+                            │
+                            ▼
+              ┌───────────────────────────┐
+              │         EVALUASI          │
+              │                           │
+              │ Davies-Bouldin Index      │
+              │ Silhouette Coefficient    │
+              └─────────────┬─────────────┘
+                            │
+                            ▼
+                  ┌───────────────────┐
+                  │   HASIL CLUSTER   │
+                  │                   │
+                  │ Cluster 0         │
+                  │ Cluster 1         │
+                  │ Cluster 2         │
+                  └───────────────────┘

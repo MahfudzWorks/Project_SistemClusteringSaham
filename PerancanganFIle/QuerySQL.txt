@@ -1,0 +1,88 @@
+CREATE DATABASE stockcluster;
+
+-- ============================================
+-- DATABASE STOCKCLUSTER
+-- Sistem Clustering Saham K-Means
+-- Berdasarkan PER dan PBV
+-- ============================================
+
+CREATE DATABASE IF NOT EXISTS stockcluster;
+
+USE stockcluster;
+
+
+-- ============================================
+-- 1. TABEL USERS
+-- ============================================
+
+CREATE TABLE users (
+    id_user INT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(100) NOT NULL,
+    email VARCHAR(150) NOT NULL UNIQUE,
+    password VARCHAR(255) NOT NULL
+);
+
+
+-- ============================================
+-- 2. TABEL SAHAM
+-- ============================================
+
+CREATE TABLE saham (
+    id_saham INT AUTO_INCREMENT PRIMARY KEY,
+    kode_saham VARCHAR(10) NOT NULL UNIQUE,
+    nama_perusahaan VARCHAR(255) NOT NULL,
+    per DECIMAL(15,6) NOT NULL,
+    pbv DECIMAL(15,6) NOT NULL
+);
+
+
+-- ============================================
+-- 3. TABEL NORMALISASI
+-- ============================================
+
+CREATE TABLE normalisasi (
+    id_normalisasi INT AUTO_INCREMENT PRIMARY KEY,
+    id_saham INT NOT NULL,
+    per_normalisasi DECIMAL(15,6) NOT NULL,
+    pbv_normalisasi DECIMAL(15,6) NOT NULL,
+
+    CONSTRAINT fk_normalisasi_saham
+        FOREIGN KEY (id_saham)
+        REFERENCES saham(id_saham)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+);
+
+
+-- ============================================
+-- 4. TABEL CLUSTER
+-- ============================================
+
+CREATE TABLE cluster (
+    id_cluster INT AUTO_INCREMENT PRIMARY KEY,
+    nama_cluster VARCHAR(100) NOT NULL,
+    keterangan VARCHAR(255) NOT NULL
+);
+
+
+-- ============================================
+-- 5. TABEL HASIL CLUSTER
+-- ============================================
+
+CREATE TABLE hasil_cluster (
+    id_hasil INT AUTO_INCREMENT PRIMARY KEY,
+    id_saham INT NOT NULL,
+    id_cluster INT NOT NULL,
+
+    CONSTRAINT fk_hasil_saham
+        FOREIGN KEY (id_saham)
+        REFERENCES saham(id_saham)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
+
+    CONSTRAINT fk_hasil_cluster
+        FOREIGN KEY (id_cluster)
+        REFERENCES cluster(id_cluster)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+);
