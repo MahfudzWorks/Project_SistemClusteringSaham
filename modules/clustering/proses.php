@@ -1,3 +1,4 @@
+```php
 <?php
 
 require_once '../../config/database.php';
@@ -29,7 +30,6 @@ $k = isset($_POST['k'])
   ? (int) $_POST['k']
   : 3;
 
-
 if ($k < 2) {
   $k = 2;
 }
@@ -55,7 +55,6 @@ $stmt = $conn->query("
 ");
 
 $data = $stmt->fetchAll();
-
 
 $jumlahData = count($data);
 
@@ -101,8 +100,12 @@ function hitungJarak($point, $centroid)
 
 /*
 |--------------------------------------------------------------------------
-| Inisialisasi centroid
+| Inisialisasi centroid awal
 |--------------------------------------------------------------------------
+|
+| Centroid awal diambil dari beberapa data yang posisinya
+| tersebar pada dataset.
+|
 */
 
 $centroids = [];
@@ -154,16 +157,20 @@ while ($iteration < $maxIteration) {
 
 
   /*
-     * Simpan centroid sebelumnya
-     */
+    |--------------------------------------------------------------------------
+    | Simpan centroid sebelumnya
+    |--------------------------------------------------------------------------
+    */
 
   $centroidsLama = $centroids;
 
 
   /*
-     * STEP 1
-     * Menentukan cluster setiap data
-     */
+    |--------------------------------------------------------------------------
+    | STEP 1
+    | Menentukan cluster setiap data
+    |--------------------------------------------------------------------------
+    */
 
   for ($i = 0; $i < $jumlahData; $i++) {
 
@@ -203,9 +210,118 @@ while ($iteration < $maxIteration) {
 
 
   /*
-     * STEP 2
-     * Hitung centroid baru
-     */
+    |--------------------------------------------------------------------------
+    | Hitung jumlah anggota setiap cluster
+    |--------------------------------------------------------------------------
+    */
+
+  $jumlahAnggota = array_fill(
+    0,
+    $k,
+    0
+  );
+
+
+  for ($i = 0; $i < $jumlahData; $i++) {
+
+    $cluster =
+      $clusterAnggota[$i];
+
+    $jumlahAnggota[$cluster]++;
+  }
+
+
+  /*
+    |--------------------------------------------------------------------------
+    | STEP 2
+    | Tangani cluster yang kosong
+    |--------------------------------------------------------------------------
+    |
+    | Jika ada cluster tanpa anggota, centroid cluster tersebut
+    | akan dipindahkan ke data yang paling jauh dari centroid
+    | terdekatnya.
+    |
+    */
+
+  for ($j = 0; $j < $k; $j++) {
+
+    if ($jumlahAnggota[$j] > 0) {
+      continue;
+    }
+
+
+    $jarakTerjauh = -1;
+
+    $indexDataTerjauh = 0;
+
+
+    for ($i = 0; $i < $jumlahData; $i++) {
+
+      $point = [
+
+        (float) $data[$i]['per_normalisasi'],
+
+        (float) $data[$i]['pbv_normalisasi']
+
+      ];
+
+
+      $jarakTerdekatPoint = PHP_FLOAT_MAX;
+
+
+      for ($c = 0; $c < $k; $c++) {
+
+        if ($c == $j) {
+          continue;
+        }
+
+
+        $jarak = hitungJarak(
+          $point,
+          $centroids[$c]
+        );
+
+
+        if ($jarak < $jarakTerdekatPoint) {
+
+          $jarakTerdekatPoint = $jarak;
+        }
+      }
+
+
+      if ($jarakTerdekatPoint > $jarakTerjauh) {
+
+        $jarakTerjauh =
+          $jarakTerdekatPoint;
+
+        $indexDataTerjauh =
+          $i;
+      }
+    }
+
+
+    /*
+        |--------------------------------------------------------------------------
+        | Gunakan data terjauh sebagai centroid baru
+        |--------------------------------------------------------------------------
+        */
+
+    $centroids[$j] = [
+
+      (float) $data[$indexDataTerjauh]['per_normalisasi'],
+
+      (float) $data[$indexDataTerjauh]['pbv_normalisasi']
+
+    ];
+  }
+
+
+  /*
+    |--------------------------------------------------------------------------
+    | STEP 3
+    | Hitung centroid baru berdasarkan anggota cluster
+    |--------------------------------------------------------------------------
+    */
 
   $totalPER = array_fill(
     0,
@@ -228,7 +344,8 @@ while ($iteration < $maxIteration) {
 
   for ($i = 0; $i < $jumlahData; $i++) {
 
-    $cluster = $clusterAnggota[$i];
+    $cluster =
+      $clusterAnggota[$i];
 
 
     $totalPER[$cluster] +=
@@ -261,9 +378,11 @@ while ($iteration < $maxIteration) {
 
 
   /*
-     * STEP 3
-     * Cek apakah centroid berubah
-     */
+    |--------------------------------------------------------------------------
+    | STEP 4
+    | Cek perubahan centroid
+    |--------------------------------------------------------------------------
+    */
 
   $berubah = false;
 
@@ -286,12 +405,64 @@ while ($iteration < $maxIteration) {
 
 
   /*
-     * Jika tidak berubah, proses selesai
-     */
+    |--------------------------------------------------------------------------
+    | Jika centroid tidak berubah,
+    | proses K-Means selesai.
+    |--------------------------------------------------------------------------
+    */
 
   if (!$berubah) {
+
     break;
   }
+}
+
+
+/*
+|--------------------------------------------------------------------------
+| Pastikan assignment terakhir sesuai centroid akhir
+|--------------------------------------------------------------------------
+|
+| Setelah centroid stabil, lakukan satu kali assignment ulang
+| agar hasil cluster benar-benar sesuai centroid terakhir.
+|
+*/
+
+for ($i = 0; $i < $jumlahData; $i++) {
+
+  $point = [
+
+    (float) $data[$i]['per_normalisasi'],
+
+    (float) $data[$i]['pbv_normalisasi']
+
+  ];
+
+
+  $jarakTerdekat = PHP_FLOAT_MAX;
+
+  $clusterTerdekat = 0;
+
+
+  for ($j = 0; $j < $k; $j++) {
+
+    $jarak = hitungJarak(
+      $point,
+      $centroids[$j]
+    );
+
+
+    if ($jarak < $jarakTerdekat) {
+
+      $jarakTerdekat = $jarak;
+
+      $clusterTerdekat = $j;
+    }
+  }
+
+
+  $clusterAnggota[$i] =
+    $clusterTerdekat;
 }
 
 
@@ -305,15 +476,22 @@ $conn->beginTransaction();
 
 try {
 
+  /*
+    |--------------------------------------------------------------------------
+    | Hapus hasil lama
+    |--------------------------------------------------------------------------
+    */
+
   $conn->exec("
         DELETE FROM hasil_cluster
     ");
 
 
   /*
-     * Pastikan tabel cluster memiliki
-     * jumlah cluster sesuai nilai K.
-     */
+    |--------------------------------------------------------------------------
+    | Hapus cluster lama
+    |--------------------------------------------------------------------------
+    */
 
   $conn->exec("
         DELETE FROM cluster
@@ -321,8 +499,10 @@ try {
 
 
   /*
-     * Simpan cluster
-     */
+    |--------------------------------------------------------------------------
+    | Simpan cluster baru
+    |--------------------------------------------------------------------------
+    */
 
   $stmtCluster = $conn->prepare("
         INSERT INTO cluster
@@ -347,8 +527,11 @@ try {
 
 
     $stmtCluster->execute([
+
       $namaCluster,
+
       $keterangan
+
     ]);
 
 
@@ -358,8 +541,10 @@ try {
 
 
   /*
-     * Simpan hasil setiap saham
-     */
+    |--------------------------------------------------------------------------
+    | Simpan hasil setiap saham
+    |--------------------------------------------------------------------------
+    */
 
   $stmtHasil = $conn->prepare("
         INSERT INTO hasil_cluster
@@ -394,9 +579,15 @@ try {
 
   die("
         <div style='font-family: Arial; padding: 40px;'>
+
             <h2>Proses K-Means gagal</h2>
+
             <p>" . e($e->getMessage()) . "</p>
-            <a href='index.php'>Kembali</a>
+
+            <a href='index.php'>
+                Kembali
+            </a>
+
         </div>
     ");
 }
