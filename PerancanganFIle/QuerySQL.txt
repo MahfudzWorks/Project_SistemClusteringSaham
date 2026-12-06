@@ -86,3 +86,12 @@ CREATE TABLE hasil_cluster (
         ON DELETE CASCADE
         ON UPDATE CASCADE
 );
+
+
+UJI COBA DATA DUMMY
+
+INSERT INTO cluster (nama_cluster, keterangan)
+VALUES
+('Cluster 0', 'Murah'),
+('Cluster 1', 'Sedang'),
+('Cluster 2', 'Mahal');
