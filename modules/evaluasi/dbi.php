@@ -3,6 +3,7 @@
 require_once '../../config/database.php';
 require_once '../../includes/auth.php';
 require_once '../../includes/functions.php';
+require_once '../../algorithms/DaviesBouldin.php';
 
 requireLogin();
 
@@ -64,177 +65,18 @@ foreach ($dataHasil as $data) {
   ];
 }
 
-
 /*
 |--------------------------------------------------------------------------
-| Fungsi Euclidean Distance
+| Proses Davies-Bouldin Index
 |--------------------------------------------------------------------------
 */
 
-function jarakEuclidean($point1, $point2)
-{
-  $selisihPER =
-    $point1[0] - $point2[0];
+$hasilDBI = calculateDaviesBouldin($clusters);
 
-  $selisihPBV =
-    $point1[1] - $point2[1];
-
-  return sqrt(
-    ($selisihPER * $selisihPER) +
-      ($selisihPBV * $selisihPBV)
-  );
-}
-
-
-/*
-|--------------------------------------------------------------------------
-| Hitung centroid setiap cluster
-|--------------------------------------------------------------------------
-*/
-
-$centroidsDBI = [];
-
-foreach ($clusters as $idCluster => $anggota) {
-
-  $totalPER = 0;
-  $totalPBV = 0;
-
-  $jumlahAnggota = count($anggota);
-
-
-  foreach ($anggota as $data) {
-
-    $totalPER += $data['point'][0];
-    $totalPBV += $data['point'][1];
-  }
-
-
-  if ($jumlahAnggota > 0) {
-
-    $centroidsDBI[$idCluster] = [
-
-      $totalPER / $jumlahAnggota,
-
-      $totalPBV / $jumlahAnggota
-
-    ];
-  }
-}
-
-
-/*
-|--------------------------------------------------------------------------
-| Hitung Scatter / S(i)
-|--------------------------------------------------------------------------
-|
-| S(i) = rata-rata jarak data terhadap centroid cluster
-|
-*/
-
-$scatter = [];
-
-foreach ($clusters as $idCluster => $anggota) {
-
-  $jumlahAnggota = count($anggota);
-
-  if ($jumlahAnggota === 0) {
-    continue;
-  }
-
-
-  $totalJarak = 0;
-
-
-  foreach ($anggota as $data) {
-
-    $totalJarak += jarakEuclidean(
-      $data['point'],
-      $centroidsDBI[$idCluster]
-    );
-  }
-
-
-  $scatter[$idCluster] =
-    $totalJarak / $jumlahAnggota;
-}
-
-
-/*
-|--------------------------------------------------------------------------
-| Hitung Davies-Bouldin Index
-|--------------------------------------------------------------------------
-*/
-
-$dbiPerCluster = [];
-
-$totalDBI = 0;
-
-$jumlahClusterValid = count($centroidsDBI);
-
-
-if ($jumlahClusterValid >= 2) {
-
-  foreach ($centroidsDBI as $clusterA => $centroidA) {
-
-    $nilaiTerbesar = 0;
-
-
-    foreach ($centroidsDBI as $clusterB => $centroidB) {
-
-      if ($clusterA == $clusterB) {
-        continue;
-      }
-
-
-      $jarakCentroid = jarakEuclidean(
-        $centroidA,
-        $centroidB
-      );
-
-
-      /*
-             * Jika centroid sama,
-             * hindari pembagian dengan nol.
-             */
-
-      if ($jarakCentroid == 0) {
-
-        continue;
-      }
-
-
-      $nilaiRasio =
-        (
-          $scatter[$clusterA]
-          +
-          $scatter[$clusterB]
-        )
-        /
-        $jarakCentroid;
-
-
-      if ($nilaiRasio > $nilaiTerbesar) {
-
-        $nilaiTerbesar = $nilaiRasio;
-      }
-    }
-
-
-    $dbiPerCluster[$clusterA] =
-      $nilaiTerbesar;
-
-
-    $totalDBI += $nilaiTerbesar;
-  }
-
-
-  $nilaiDBI =
-    $totalDBI / $jumlahClusterValid;
-} else {
-
-  $nilaiDBI = null;
-}
-
+$centroidsDBI = $hasilDBI['centroids'];
+$scatter = $hasilDBI['scatter'];
+$dbiPerCluster = $hasilDBI['dbiPerCluster'];
+$nilaiDBI = $hasilDBI['nilaiDBI'];
 
 require_once '../../includes/header.php';
 require_once '../../includes/navbar.php';
