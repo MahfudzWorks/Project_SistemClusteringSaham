@@ -129,7 +129,6 @@ $totalNormalisasi = $stmt->fetch()['total'];
 
 
 require_once '../../includes/header.php';
-require_once '../../includes/navbar.php';
 
 ?>
 

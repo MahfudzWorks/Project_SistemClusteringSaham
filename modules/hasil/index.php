@@ -86,8 +86,6 @@ $totalCluster = count($dataCluster);
 
 <?php require_once '../../includes/header.php'; ?>
 
-<?php require_once '../../includes/navbar.php'; ?>
-
 <div class="flex">
 
   <?php require_once '../../includes/sidebar.php'; ?>

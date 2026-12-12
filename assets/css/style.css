@@ -1,0 +1,56 @@
+/* StockCluster Custom Styles */
+
+:root {
+  --sc-accent: #4f46e5;
+  --sc-accent-soft: rgba(79, 70, 229, 0.14);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* Efek cahaya lembut pada banner dashboard */
+.sc-hero-glow {
+  position: absolute;
+  top: -6rem;
+  right: -5rem;
+  width: 20rem;
+  height: 20rem;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(99, 102, 241, 0.35) 0%, rgba(15, 23, 42, 0) 70%);
+  pointer-events: none;
+}
+
+/* Animasi masuk ringan untuk kartu */
+@keyframes scFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.sc-card,
+.sc-module-card {
+  animation: scFadeUp 0.28s ease-out both;
+}
+
+/* Tombol filter modul */
+.sc-filter-btn {
+  color: #475569;
+  background-color: transparent;
+  cursor: pointer;
+}
+
+.sc-filter-btn:hover {
+  color: #0f172a;
+}
+
+.sc-filter-btn.is-active {
+  background-color: #ffffff;
+  color: #0f172a;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+}
