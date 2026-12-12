@@ -531,7 +531,6 @@ $totalSaham = count($dataHasil);
           Silhouette Coefficient
         </a>
 
-
         <a
           href="../hasil/index.php"
           class="inline-flex items-center rounded-lg

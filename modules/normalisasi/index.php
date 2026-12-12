@@ -3,6 +3,7 @@
 require_once '../../config/database.php';
 require_once '../../includes/auth.php';
 require_once '../../includes/functions.php';
+require_once '../../algorithms/Normalization.php';
 
 requireLogin();
 
@@ -31,74 +32,21 @@ $stmt = $conn->query("
 
 $dataSaham = $stmt->fetchAll();
 
-
-/*
-|--------------------------------------------------------------------------
-| Hitung nilai minimum dan maksimum
-|--------------------------------------------------------------------------
-*/
-
-$minPER = null;
-$maxPER = null;
-$minPBV = null;
-$maxPBV = null;
-
-if (count($dataSaham) > 0) {
-
-  $nilaiPER = array_column($dataSaham, 'per');
-  $nilaiPBV = array_column($dataSaham, 'pbv');
-
-  $minPER = min($nilaiPER);
-  $maxPER = max($nilaiPER);
-
-  $minPBV = min($nilaiPBV);
-  $maxPBV = max($nilaiPBV);
-}
-
-
 /*
 |--------------------------------------------------------------------------
 | Proses normalisasi
 |--------------------------------------------------------------------------
 */
 
-$dataNormalisasi = [];
+$hasilNormalisasi = normalizeMinMax($dataSaham);
 
-foreach ($dataSaham as $saham) {
+$dataNormalisasi = $hasilNormalisasi['data'];
 
-  /*
-     * Jika nilai minimum dan maksimum sama,
-     * maka nilai normalisasi dibuat 0.
-     */
+$minPER = $hasilNormalisasi['minPER'];
+$maxPER = $hasilNormalisasi['maxPER'];
 
-  if ($maxPER == $minPER) {
-    $perNormalisasi = 0;
-  } else {
-    $perNormalisasi =
-      ($saham['per'] - $minPER)
-      / ($maxPER - $minPER);
-  }
-
-
-  if ($maxPBV == $minPBV) {
-    $pbvNormalisasi = 0;
-  } else {
-    $pbvNormalisasi =
-      ($saham['pbv'] - $minPBV)
-      / ($maxPBV - $minPBV);
-  }
-
-
-  $dataNormalisasi[] = [
-    'id_saham' => $saham['id_saham'],
-    'kode_saham' => $saham['kode_saham'],
-    'nama_perusahaan' => $saham['nama_perusahaan'],
-    'per' => $saham['per'],
-    'pbv' => $saham['pbv'],
-    'per_normalisasi' => $perNormalisasi,
-    'pbv_normalisasi' => $pbvNormalisasi
-  ];
-}
+$minPBV = $hasilNormalisasi['minPBV'];
+$maxPBV = $hasilNormalisasi['maxPBV'];
 
 
 /*
