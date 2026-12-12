@@ -40,32 +40,32 @@ StockCluster/
 │   │   └── import.php ✅
 │   │
 │   ├── preprocessing/
-│   │   └── index.php
+│   │   └── index.php ✅
 │   │
 │   ├── normalisasi/
-│   │   └── index.php
+│   │   └── index.php ✅
 │   │
 │   ├── elbow/
-│   │   └── index.php
+│   │   └── index.php ✅
 │   │
 │   ├── clustering/
-│   │   ├── index.php
-│   │   ├── proses.php
-│   │   └── detail.php
+│   │   ├── index.php ✅
+│   │   ├── proses.php ✅
+│   │   └── detail.php ✅
 │   │
 │   ├── evaluasi/
-│   │   ├── dbi.php
-│   │   └── silhouette.php
+│   │   ├── dbi.php ✅
+│   │   └── silhouette.php ✅
 │   │
 │   └── hasil/
-│       └── index.php
+│       └── index.php ✅
 │
 ├── algorithms/
-│   ├── KMeans.php
-│   ├── Normalization.php
-│   ├── Elbow.php
-│   ├── DaviesBouldin.php
-│   └── Silhouette.php
+│   ├── KMeans.php ✅
+│   ├── Normalization.php ✅
+│   ├── Elbow.php ✅
+│   ├── DaviesBouldin.php ✅
+│   └── Silhouette.php ✅
 │
 ├── uploads/
 │   └── .gitkeep

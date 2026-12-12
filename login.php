@@ -44,123 +44,233 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 ?>
-
 <!DOCTYPE html>
 <html lang="id">
 
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-  <title>Login - StockCluster</title>
-
+  <title>Masuk - StockCluster</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#1e1b4b',
+            }
+          }
+        }
+      }
+    }
+  </script>
 </head>
 
-<body class="bg-gray-100 min-h-screen flex items-center justify-center px-4">
+<body class="min-h-screen bg-slate-950 text-slate-900 antialiased">
 
-  <div class="w-full max-w-md">
+  <div class="min-h-screen grid lg:grid-cols-2">
 
-    <!-- Logo / Brand -->
-    <div class="text-center mb-8">
-      <h1 class="text-3xl font-bold text-black">
-        StockCluster
-      </h1>
+    <!-- Kolom Kiri: Form Login -->
+    <div class="flex flex-col justify-between bg-white px-6 py-8 sm:px-12 lg:px-16">
 
-      <p class="text-gray-500 mt-2">
-        Sistem Clustering Saham
-      </p>
+      <!-- Header Brand -->
+      <div class="flex items-center justify-between">
+        <a href="index.php" class="inline-flex items-center gap-3 group">
+          <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-600 text-white shadow-sm shadow-brand-600/30 transition group-hover:bg-brand-700">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 7h4v4" />
+            </svg>
+          </div>
+          <div>
+            <span class="block text-base font-bold tracking-tight text-slate-900">StockCluster</span>
+            <span class="block text-xs text-slate-500">K-Means Equity Analytics</span>
+          </div>
+        </a>
+      </div>
+
+      <!-- Form Container -->
+      <div class="mx-auto w-full max-w-md my-10">
+
+        <div class="mb-7">
+          <span class="inline-flex items-center rounded-full bg-brand-50 px-3 py-1 text-xs font-medium text-brand-700 ring-1 ring-inset ring-brand-600/20">
+            Analisis Segmentasi Saham
+          </span>
+          <h1 class="mt-3 text-3xl font-bold tracking-tight text-slate-900">
+            Selamat datang kembali
+          </h1>
+          <p class="mt-2 text-sm text-slate-500">
+            Masuk untuk mengelola data emiten, menjalankan K-Means clustering, dan meninjau evaluasi cluster.
+          </p>
+        </div>
+
+        <?php if ($error): ?>
+          <div role="alert" class="mb-6 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50/90 p-4 text-sm text-red-700">
+            <svg class="mt-0.5 h-4 w-4 shrink-0 text-red-600" viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.28 7.22a.75.75 0 00-1.06 1.06L8.94 10l-1.72 1.72a.75.75 0 101.06 1.06L10 11.06l1.72 1.72a.75.75 0 101.06-1.06L11.06 10l1.72-1.72a.75.75 0 00-1.06-1.06L10 8.94 8.28 7.22z" clip-rule="evenodd" />
+            </svg>
+            <span><?= htmlspecialchars($error); ?></span>
+          </div>
+        <?php endif; ?>
+
+        <form method="POST" id="loginForm" class="space-y-5">
+
+          <!-- Email -->
+          <div>
+            <label for="email" class="block text-sm font-medium text-slate-700 mb-1.5">
+              Alamat Email
+            </label>
+            <div class="relative">
+              <input
+                type="email"
+                name="email"
+                id="email"
+                autocomplete="email"
+                value="<?= htmlspecialchars($_POST['email'] ?? ''); ?>"
+                placeholder="analis@stockcluster.id"
+                required
+                class="w-full rounded-xl border border-slate-300 bg-slate-50/50 px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 transition focus:border-brand-600 focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand-600/10">
+            </div>
+          </div>
+
+          <!-- Password -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="password" class="block text-sm font-medium text-slate-700">
+                Password
+              </label>
+            </div>
+            <div class="relative">
+              <input
+                type="password"
+                name="password"
+                id="password"
+                autocomplete="current-password"
+                placeholder="Masukkan password Anda"
+                required
+                class="w-full rounded-xl border border-slate-300 bg-slate-50/50 py-2.5 pl-4 pr-11 text-sm text-slate-900 placeholder:text-slate-400 transition focus:border-brand-600 focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand-600/10">
+              <button
+                type="button"
+                id="togglePassword"
+                aria-label="Tampilkan atau sembunyikan password"
+                class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400 hover:text-slate-600 focus:outline-none">
+                <svg id="eyeIcon" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Submit Button -->
+          <button
+            type="submit"
+            id="submitBtn"
+            class="flex w-full items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-3 text-sm font-semibold text-white shadow-sm shadow-brand-600/25 transition hover:bg-brand-700 focus:outline-none focus:ring-4 focus:ring-brand-600/20 active:scale-[0.99]">
+            <span id="btnText">Masuk ke Dashboard</span>
+            <svg id="btnSpinner" class="hidden h-4 w-4 animate-spin text-white" viewBox="0 0 24 24" fill="none">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+            </svg>
+          </button>
+
+        </form>
+
+        <div class="mt-7 border-t border-slate-200/80 pt-6 text-center">
+          <p class="text-sm text-slate-500">
+            Belum memiliki akun?
+            <a href="register.php" class="font-semibold text-brand-600 hover:text-brand-700 hover:underline">
+              Daftar akun baru
+            </a>
+          </p>
+        </div>
+
+      </div>
+
+      <!-- Footer -->
+      <div class="text-center text-xs text-slate-400">
+        &copy; <?= date('Y'); ?> StockCluster. Seluruh hak cipta dilindungi.
+      </div>
+
     </div>
 
-    <!-- Card -->
-    <div class="bg-white border border-gray-200 rounded-xl shadow-sm p-8">
+    <!-- Kolom Kanan: Preview Alur & Metrik Sistem (Desktop) -->
+    <div class="relative hidden lg:flex flex-col justify-between overflow-hidden bg-gradient-to-br from-slate-900 via-brand-900 to-slate-950 p-12 xl:p-16 text-white">
 
-      <div class="mb-6">
-        <h2 class="text-2xl font-semibold text-gray-900">
-          Login
+      <!-- Dekorasi Grid Halus -->
+      <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(#ffffff18_1px,transparent_1px)] [background-size:20px_20px]"></div>
+
+      <div class="relative z-10">
+        <span class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1 text-xs font-medium text-indigo-200 backdrop-blur-sm">
+          <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
+          Pipeline Siap Digunakan
+        </span>
+      </div>
+
+      <div class="relative z-10 my-auto space-y-6 max-w-lg">
+        <h2 class="text-3xl xl:text-4xl font-bold leading-tight tracking-tight">
+          Kelompokkan saham berdasarkan valuasi &amp; sektor secara terukur.
         </h2>
-
-        <p class="text-sm text-gray-500 mt-1">
-          Silakan masuk untuk melanjutkan.
+        <p class="text-sm xl:text-base leading-relaxed text-slate-300">
+          Mulai dari pembersihan data (PER, PBV, sektor), normalisasi Min-Max, penentuan jumlah cluster optimal dengan metode Elbow, hingga validasi kualitas cluster.
         </p>
+
+        <!-- Mini Preview Cards -->
+        <div class="grid grid-cols-3 gap-3 pt-2">
+          <div class="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-sm">
+            <p class="text-xs text-slate-400">Tahap 1–3</p>
+            <p class="mt-1 text-sm font-semibold text-white">Clean &amp; Min-Max</p>
+            <p class="mt-1 text-[11px] text-emerald-300">Validasi data siap</p>
+          </div>
+          <div class="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-sm">
+            <p class="text-xs text-slate-400">Tahap 4–5</p>
+            <p class="mt-1 text-sm font-semibold text-white">Elbow &amp; K-Means</p>
+            <p class="mt-1 text-[11px] text-indigo-300">Centroid &amp; iterasi</p>
+          </div>
+          <div class="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-sm">
+            <p class="text-xs text-slate-400">Evaluasi</p>
+            <p class="mt-1 text-sm font-semibold text-white">DBI &amp; Silhouette</p>
+            <p class="mt-1 text-[11px] text-amber-300">Skor kualitas cluster</p>
+          </div>
+        </div>
       </div>
 
-      <?php if ($error): ?>
-
-        <div class="mb-5 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-700">
-          <?= htmlspecialchars($error); ?>
-        </div>
-
-      <?php endif; ?>
-
-      <form method="POST" class="space-y-5">
-
-        <!-- Email -->
-        <div>
-          <label for="email"
-            class="block text-sm font-medium text-gray-700 mb-2">
-            Email
-          </label>
-
-          <input
-            type="email"
-            name="email"
-            id="email"
-            value="<?= htmlspecialchars($_POST['email'] ?? ''); ?>"
-            placeholder="nama@email.com"
-            required
-            class="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm
-                               outline-none focus:border-black focus:ring-1 focus:ring-black">
-        </div>
-
-        <!-- Password -->
-        <div>
-          <label for="password"
-            class="block text-sm font-medium text-gray-700 mb-2">
-            Password
-          </label>
-
-          <input
-            type="password"
-            name="password"
-            id="password"
-            placeholder="Masukkan password"
-            required
-            class="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm
-                               outline-none focus:border-black focus:ring-1 focus:ring-black">
-        </div>
-
-        <!-- Button -->
-        <button
-          type="submit"
-          class="w-full rounded-lg bg-black px-4 py-3 text-sm
-                           font-medium text-white transition hover:bg-gray-800">
-          Login
-        </button>
-
-      </form>
-
-      <!-- Register -->
-      <div class="text-center mt-6 pt-6 border-t border-gray-200">
-
-        <p class="text-sm text-gray-500">
-          Belum memiliki akun?
-          <a
-            href="register.php"
-            class="font-medium text-black hover:underline">
-            Daftar sekarang
-          </a>
-        </p>
-
+      <div class="relative z-10 flex items-center justify-between border-t border-white/10 pt-6 text-xs text-slate-400">
+        <span>Data Fundamental: Kode, Nama, PER, PBV, Sektor</span>
+        <span>PHP &amp; Tailwind CSS</span>
       </div>
 
     </div>
-
-    <p class="text-center text-xs text-gray-400 mt-6">
-      &copy; <?= date('Y'); ?> StockCluster
-    </p>
 
   </div>
+
+  <script>
+    const toggleBtn = document.getElementById('togglePassword');
+    const passwordInput = document.getElementById('password');
+    const loginForm = document.getElementById('loginForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const btnText = document.getElementById('btnText');
+    const btnSpinner = document.getElementById('btnSpinner');
+
+    toggleBtn?.addEventListener('click', () => {
+      const isPassword = passwordInput.type === 'password';
+      passwordInput.type = isPassword ? 'text' : 'password';
+    });
+
+    loginForm?.addEventListener('submit', () => {
+      if (loginForm.checkValidity()) {
+        submitBtn.disabled = true;
+        submitBtn.classList.add('opacity-80', 'cursor-not-allowed');
+        btnText.textContent = 'Memproses...';
+        btnSpinner.classList.remove('hidden');
+      }
+    });
+  </script>
 
 </body>
 
