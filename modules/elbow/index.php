@@ -3,6 +3,7 @@
 require_once '../../config/database.php';
 require_once '../../includes/auth.php';
 require_once '../../includes/functions.php';
+require_once '../../algorithms/Elbow.php';
 
 requireLogin();
 
@@ -34,180 +35,6 @@ $data = $stmt->fetchAll();
 
 /*
 |--------------------------------------------------------------------------
-| Fungsi Euclidean Distance
-|--------------------------------------------------------------------------
-*/
-
-function euclideanDistance($data1, $data2)
-{
-  $per = $data1[0] - $data2[0];
-  $pbv = $data1[1] - $data2[1];
-
-  return sqrt(
-    ($per * $per) +
-      ($pbv * $pbv)
-  );
-}
-
-
-/*
-|--------------------------------------------------------------------------
-| K-Means sederhana untuk Elbow
-|--------------------------------------------------------------------------
-*/
-
-function calculateSSE($data, $k, $maxIteration = 100)
-{
-  $jumlahData = count($data);
-
-  if ($jumlahData < $k || $k <= 0) {
-    return null;
-  }
-
-
-  /*
-     * Centroid awal menggunakan beberapa data
-     * yang tersebar dari dataset.
-     */
-
-  $centroids = [];
-
-  for ($i = 0; $i < $k; $i++) {
-
-    $index = (int) floor(
-      ($i * ($jumlahData - 1)) / ($k - 1)
-    );
-
-    $centroids[] = [
-      (float) $data[$index]['per_normalisasi'],
-      (float) $data[$index]['pbv_normalisasi']
-    ];
-  }
-
-
-  $clusters = array_fill(0, $jumlahData, 0);
-
-
-  for ($iteration = 0; $iteration < $maxIteration; $iteration++) {
-
-    $perubahan = false;
-
-
-    /*
-         * Assignment
-         */
-
-    for ($i = 0; $i < $jumlahData; $i++) {
-
-      $point = [
-        (float) $data[$i]['per_normalisasi'],
-        (float) $data[$i]['pbv_normalisasi']
-      ];
-
-      $jarakTerdekat = PHP_FLOAT_MAX;
-      $clusterTerdekat = 0;
-
-
-      for ($j = 0; $j < $k; $j++) {
-
-        $jarak = euclideanDistance(
-          $point,
-          $centroids[$j]
-        );
-
-        if ($jarak < $jarakTerdekat) {
-
-          $jarakTerdekat = $jarak;
-          $clusterTerdekat = $j;
-        }
-      }
-
-
-      if ($clusters[$i] !== $clusterTerdekat) {
-
-        $clusters[$i] = $clusterTerdekat;
-        $perubahan = true;
-      }
-    }
-
-
-    /*
-         * Update centroid
-         */
-
-    $jumlahAnggota = array_fill(0, $k, 0);
-
-    $totalPer = array_fill(0, $k, 0);
-    $totalPBV = array_fill(0, $k, 0);
-
-
-    for ($i = 0; $i < $jumlahData; $i++) {
-
-      $cluster = $clusters[$i];
-
-      $totalPer[$cluster] +=
-        (float) $data[$i]['per_normalisasi'];
-
-      $totalPBV[$cluster] +=
-        (float) $data[$i]['pbv_normalisasi'];
-
-      $jumlahAnggota[$cluster]++;
-    }
-
-
-    for ($j = 0; $j < $k; $j++) {
-
-      if ($jumlahAnggota[$j] > 0) {
-
-        $centroids[$j] = [
-
-          $totalPer[$j] /
-            $jumlahAnggota[$j],
-
-          $totalPBV[$j] /
-            $jumlahAnggota[$j]
-
-        ];
-      }
-    }
-
-
-    if (!$perubahan) {
-      break;
-    }
-  }
-
-
-  /*
-     * Hitung SSE
-     */
-
-  $sse = 0;
-
-  for ($i = 0; $i < $jumlahData; $i++) {
-
-    $cluster = $clusters[$i];
-
-    $point = [
-      (float) $data[$i]['per_normalisasi'],
-      (float) $data[$i]['pbv_normalisasi']
-    ];
-
-    $jarak = euclideanDistance(
-      $point,
-      $centroids[$cluster]
-    );
-
-    $sse += ($jarak * $jarak);
-  }
-
-
-  return $sse;
-}
-
-
-/*
-|--------------------------------------------------------------------------
 | Hitung nilai Elbow
 |--------------------------------------------------------------------------
 */
@@ -228,7 +55,6 @@ if (count($data) >= 2) {
     ];
   }
 }
-
 
 /*
 |--------------------------------------------------------------------------
