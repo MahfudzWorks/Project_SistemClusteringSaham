@@ -8,15 +8,13 @@ require_once '../../algorithms/DaviesBouldin.php';
 requireLogin();
 
 $pageTitle = 'Davies-Bouldin Index';
-$basePath = '../../';
-
+$basePath  = '../../';
 
 /*
 |--------------------------------------------------------------------------
 | Ambil data hasil clustering
 |--------------------------------------------------------------------------
 */
-
 $stmt = $conn->query("
     SELECT
         hc.id_saham,
@@ -38,17 +36,14 @@ $stmt = $conn->query("
 
 $dataHasil = $stmt->fetchAll();
 
-
 /*
 |--------------------------------------------------------------------------
 | Kelompokkan data berdasarkan cluster
 |--------------------------------------------------------------------------
 */
-
 $clusters = [];
 
 foreach ($dataHasil as $data) {
-
   $idCluster = (int) $data['id_cluster'];
 
   if (!isset($clusters[$idCluster])) {
@@ -56,9 +51,9 @@ foreach ($dataHasil as $data) {
   }
 
   $clusters[$idCluster][] = [
-    'kode_saham' => $data['kode_saham'],
+    'kode_saham'      => $data['kode_saham'],
     'nama_perusahaan' => $data['nama_perusahaan'],
-    'point' => [
+    'point'           => [
       (float) $data['per_normalisasi'],
       (float) $data['pbv_normalisasi']
     ]
@@ -70,226 +65,193 @@ foreach ($dataHasil as $data) {
 | Proses Davies-Bouldin Index
 |--------------------------------------------------------------------------
 */
-
 $hasilDBI = calculateDaviesBouldin($clusters);
 
-$centroidsDBI = $hasilDBI['centroids'];
-$scatter = $hasilDBI['scatter'];
+$centroidsDBI  = $hasilDBI['centroids'];
+$scatter       = $hasilDBI['scatter'];
 $dbiPerCluster = $hasilDBI['dbiPerCluster'];
-$nilaiDBI = $hasilDBI['nilaiDBI'];
+$nilaiDBI      = $hasilDBI['nilaiDBI'];
 
 require_once '../../includes/header.php';
-
 ?>
 
-<div class="flex">
+<div class="flex min-h-screen bg-slate-50 text-slate-800">
 
   <?php require_once '../../includes/sidebar.php'; ?>
 
   <main class="flex-1 min-w-0">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
 
-    <div class="max-w-7xl mx-auto px-6 py-8">
+      <!-- Top Header -->
+      <section class="bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-7 shadow-xs">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+          <div>
+            <div class="inline-flex items-center gap-2 rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700 ring-1 ring-inset ring-indigo-200/70 mb-3">
+              <span class="h-1.5 w-1.5 rounded-full bg-indigo-500"></span>
+              Step 06 · Evaluasi DBI
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+              Davies-Bouldin Index
+            </h1>
+            <p class="text-sm sm:text-base text-slate-500 mt-1.5">
+              Evaluasi kualitas hasil <span class="font-medium text-slate-700">K-Means Clustering</span> berdasarkan kekompakan cluster dan jarak antar-centroid.
+            </p>
+          </div>
 
-      <!-- Header -->
-
-      <div class="mb-8">
-
-        <h1 class="text-3xl font-bold text-gray-900">
-          Davies-Bouldin Index
-        </h1>
-
-        <p class="text-gray-500 mt-2">
-          Evaluasi kualitas hasil K-Means Clustering.
-        </p>
-
-      </div>
-
+          <div class="flex flex-wrap items-center gap-3 shrink-0">
+            <a
+              href="../hasil/index.php"
+              class="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold px-4 py-2.5 transition">
+              ← Hasil Clustering
+            </a>
+            <?php if ($nilaiDBI !== null): ?>
+              <a
+                href="silhouette.php"
+                class="inline-flex items-center justify-center rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold px-5 py-2.5 shadow-xs transition">
+                Lanjut ke Silhouette →
+              </a>
+            <?php endif; ?>
+          </div>
+        </div>
+      </section>
 
       <?php if ($nilaiDBI === null): ?>
 
-        <div class="bg-white border border-gray-200
-                            rounded-xl p-10 text-center">
-
-          <h2 class="text-lg font-semibold text-gray-900">
+        <!-- Data Belum Mencukupi -->
+        <section class="sc-card bg-white rounded-2xl border border-slate-200/90 p-12 text-center shadow-xs">
+          <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400 text-lg font-bold">
+            ∅
+          </div>
+          <h2 class="text-lg font-bold text-slate-900">
             Data clustering belum mencukupi
           </h2>
-
-          <p class="text-sm text-gray-500 mt-2">
-            Jalankan proses K-Means terlebih dahulu
-            dengan minimal dua cluster yang memiliki data.
+          <p class="text-sm text-slate-500 mt-1.5">
+            Jalankan proses K-Means terlebih dahulu dengan minimal dua cluster yang memiliki data.
           </p>
-
-          <a
-            href="../clustering/index.php"
-            class="inline-flex items-center mt-5
-                               rounded-lg bg-black px-5 py-3
-                               text-sm font-medium text-white
-                               hover:bg-gray-800 transition">
-            Kembali ke Clustering
-          </a>
-
-        </div>
+          <div class="mt-5">
+            <a
+              href="../clustering/index.php"
+              class="inline-flex items-center justify-center rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold px-5 py-2.5 transition">
+              Kembali ke Clustering
+            </a>
+          </div>
+        </section>
 
       <?php else: ?>
 
+        <!-- Skor Utama DBI -->
+        <section class="sc-card relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 text-white p-8 shadow-xs border border-slate-800 text-center">
+          <div class="sc-hero-glow" aria-hidden="true"></div>
+          <div class="relative max-w-2xl mx-auto">
+            <span class="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-indigo-200 ring-1 ring-inset ring-white/15">
+              Skor Evaluasi Validitas Cluster
+            </span>
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-300 mt-4">
+              Nilai Davies-Bouldin Index (DBI)
+            </p>
+            <p class="text-4xl sm:text-5xl font-bold tracking-tight text-white mt-2 tabular-nums">
+              <?= e(formatNumber($nilaiDBI, 6)); ?>
+            </p>
+            <p class="text-sm text-slate-300 mt-3">
+              Semakin kecil nilai DBI, semakin baik kualitas pemisahan dan kekompakan cluster.
+            </p>
+          </div>
+        </section>
 
-        <!-- Nilai DBI -->
-
-        <div class="bg-white border border-gray-200
-                            rounded-xl p-8 mb-6 text-center">
-
-          <p class="text-sm text-gray-500">
-            Nilai Davies-Bouldin Index
-          </p>
-
-          <p class="text-5xl font-bold text-gray-900 mt-3">
-            <?= formatNumber($nilaiDBI, 6); ?>
-          </p>
-
-          <p class="text-sm text-gray-500 mt-4">
-            Semakin kecil nilai DBI,
-            semakin baik kualitas clustering.
-          </p>
-
-        </div>
-
-
-        <!-- Informasi -->
-
-        <div class="bg-white border border-gray-200
-                            rounded-xl p-6 mb-6">
-
-          <h2 class="text-lg font-semibold text-gray-900">
+        <!-- Interpretasi -->
+        <section class="sc-card bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-7 shadow-xs">
+          <h2 class="text-lg font-bold text-slate-900">
             Interpretasi
           </h2>
-
-          <p class="text-sm text-gray-500 mt-2 leading-6">
-
-            Davies-Bouldin Index mengukur tingkat kemiripan
-            antar-cluster berdasarkan jarak antar centroid
-            dan jarak data terhadap centroid cluster.
-            Nilai DBI yang lebih kecil menunjukkan bahwa
-            cluster cenderung lebih kompak dan memiliki
-            pemisahan yang lebih baik.
-
+          <p class="text-sm text-slate-500 mt-1.5 leading-relaxed">
+            Davies-Bouldin Index mengukur rasio sebaran internal tiap cluster (<span class="font-medium text-slate-700">S(i)</span>) terhadap jarak antar-centroid cluster (<span class="font-medium text-slate-700">R(i)</span>). Nilai DBI yang lebih rendah menandakan anggota di dalam cluster saling berdekatan sementara antar-cluster terpisah dengan baik.
           </p>
+        </section>
 
-        </div>
+        <!-- Detail Perhitungan per Cluster -->
+        <section class="sc-table-panel bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
+          <div class="px-6 py-5 border-b border-slate-200/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">
+                Detail Perhitungan
+              </h2>
+              <p class="text-sm text-slate-500 mt-0.5">
+                Rincian centroid, scatter <span class="font-medium text-slate-700">S(i)</span>, dan rasio <span class="font-medium text-slate-700">R(i)</span> per cluster.
+              </p>
+            </div>
 
-
-        <!-- Detail cluster -->
-
-        <div class="bg-white border border-gray-200
-                            rounded-xl overflow-hidden">
-
-          <div class="px-6 py-5 border-b border-gray-200">
-
-            <h2 class="text-lg font-semibold text-gray-900">
-              Detail Perhitungan
-            </h2>
-
+            <span class="inline-flex items-center rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700 self-start sm:self-auto tabular-nums">
+              <?= e((string) count($centroidsDBI)); ?> Cluster Dievaluasi
+            </span>
           </div>
-
 
           <div class="overflow-x-auto">
-
             <table class="w-full text-sm text-left">
-
-              <thead class="bg-gray-50 border-b border-gray-200">
-
+              <thead class="bg-slate-50/80 border-b border-slate-200 text-xs uppercase tracking-wider text-slate-500">
                 <tr>
-
-                  <th class="px-6 py-4 font-semibold text-gray-700">
-                    Cluster
-                  </th>
-
-                  <th class="px-6 py-4 font-semibold text-gray-700 text-center">
-                    Jumlah Data
-                  </th>
-
-                  <th class="px-6 py-4 font-semibold text-gray-700 text-right">
-                    Centroid PER
-                  </th>
-
-                  <th class="px-6 py-4 font-semibold text-gray-700 text-right">
-                    Centroid PBV
-                  </th>
-
-                  <th class="px-6 py-4 font-semibold text-gray-700 text-right">
-                    S(i)
-                  </th>
-
-                  <th class="px-6 py-4 font-semibold text-gray-700 text-right">
-                    R(i)
-                  </th>
-
+                  <th class="px-6 py-3.5 font-semibold">Cluster</th>
+                  <th class="px-6 py-3.5 font-semibold text-center">Jumlah Data</th>
+                  <th class="px-6 py-3.5 font-semibold text-right">Centroid PER</th>
+                  <th class="px-6 py-3.5 font-semibold text-right">Centroid PBV</th>
+                  <th class="px-6 py-3.5 font-semibold text-right">S(i)</th>
+                  <th class="px-6 py-3.5 font-semibold text-right">R(i)</th>
                 </tr>
-
               </thead>
 
-
-              <tbody class="divide-y divide-gray-200">
-
+              <tbody class="divide-y divide-slate-200/70">
                 <?php foreach ($centroidsDBI as $idCluster => $centroid): ?>
-
-                  <tr class="hover:bg-gray-50">
-
-                    <td class="px-6 py-4 font-semibold text-gray-900">
-                      Cluster <?= $idCluster; ?>
+                  <tr class="hover:bg-slate-50/90 transition-colors">
+                    <td class="px-6 py-4">
+                      <span class="inline-flex items-center rounded-lg bg-slate-100 px-2.5 py-1 font-bold text-slate-900 tabular-nums">
+                        Cluster <?= e((string) $idCluster); ?>
+                      </span>
                     </td>
 
-                    <td class="px-6 py-4 text-center text-gray-700">
-                      <?= count($clusters[$idCluster]); ?>
+                    <td class="px-6 py-4 text-center text-slate-700 tabular-nums">
+                      <?= e((string) count($clusters[$idCluster])); ?>
                     </td>
 
-                    <td class="px-6 py-4 text-right text-gray-700">
-                      <?= formatNumber($centroid[0], 6); ?>
+                    <td class="px-6 py-4 text-right text-slate-700 tabular-nums">
+                      <?= e(formatNumber($centroid[0], 6)); ?>
                     </td>
 
-                    <td class="px-6 py-4 text-right text-gray-700">
-                      <?= formatNumber($centroid[1], 6); ?>
+                    <td class="px-6 py-4 text-right text-slate-700 tabular-nums">
+                      <?= e(formatNumber($centroid[1], 6)); ?>
                     </td>
 
-                    <td class="px-6 py-4 text-right text-gray-700">
-                      <?= formatNumber($scatter[$idCluster], 6); ?>
+                    <td class="px-6 py-4 text-right font-semibold text-slate-800 tabular-nums">
+                      <?= e(formatNumber($scatter[$idCluster], 6)); ?>
                     </td>
 
-                    <td class="px-6 py-4 text-right text-gray-700">
-                      <?= formatNumber($dbiPerCluster[$idCluster], 6); ?>
+                    <td class="px-6 py-4 text-right font-semibold text-indigo-700 tabular-nums">
+                      <?= e(formatNumber($dbiPerCluster[$idCluster], 6)); ?>
                     </td>
-
                   </tr>
-
                 <?php endforeach; ?>
-
               </tbody>
-
             </table>
-
           </div>
+        </section>
 
-        </div>
-
-
-        <!-- Tombol -->
-
-        <div class="flex justify-end mt-6">
+        <!-- Navigasi Bawah -->
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pt-1">
+          <a
+            href="../hasil/index.php"
+            class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-slate-900 transition">
+            <span>←</span>
+            <span>Kembali ke Hasil Clustering</span>
+          </a>
 
           <a
             href="silhouette.php"
-            class="inline-flex items-center
-                               rounded-lg bg-black px-5 py-3
-                               text-sm font-medium text-white
-                               hover:bg-gray-800 transition">
+            class="inline-flex items-center justify-center rounded-xl bg-slate-900 hover:bg-indigo-600 text-white text-sm font-semibold px-5 py-3 shadow-xs transition">
             Lanjut ke Silhouette →
           </a>
-
         </div>
 
       <?php endif; ?>
 
     </div>
-
   </main>
 
 </div>
