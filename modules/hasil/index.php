@@ -7,14 +7,13 @@ require_once '../../includes/functions.php';
 requireLogin();
 
 $pageTitle = 'Hasil Clustering';
-$basePath = '../../';
+$basePath  = '../../';
 
 /*
 |--------------------------------------------------------------------------
 | Ambil hasil clustering
 |--------------------------------------------------------------------------
 */
-
 $stmt = $conn->query("
     SELECT
         hc.id_hasil,
@@ -55,18 +54,16 @@ $dataHasil = $stmt->fetchAll();
 | Kelompokkan berdasarkan cluster
 |--------------------------------------------------------------------------
 */
-
 $dataCluster = [];
 
 foreach ($dataHasil as $data) {
-
   $idCluster = $data['id_cluster'];
 
   if (!isset($dataCluster[$idCluster])) {
     $dataCluster[$idCluster] = [
       'nama_cluster' => $data['nama_cluster'],
-      'keterangan' => $data['keterangan'],
-      'data' => []
+      'keterangan'   => $data['keterangan'],
+      'data'         => []
     ];
   }
 
@@ -78,298 +75,255 @@ foreach ($dataHasil as $data) {
 | Statistik
 |--------------------------------------------------------------------------
 */
-
-$totalSaham = count($dataHasil);
+$totalSaham   = count($dataHasil);
 $totalCluster = count($dataCluster);
 
+require_once '../../includes/header.php';
 ?>
 
-<?php require_once '../../includes/header.php'; ?>
-
-<div class="flex">
+<div class="flex min-h-screen bg-slate-50 text-slate-800">
 
   <?php require_once '../../includes/sidebar.php'; ?>
 
   <main class="flex-1 min-w-0">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
 
-    <div class="p-6">
+      <!-- Top Header -->
+      <section class="bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-7 shadow-xs">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+          <div>
+            <div class="inline-flex items-center gap-2 rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700 ring-1 ring-inset ring-indigo-200/70 mb-3">
+              <span class="h-1.5 w-1.5 rounded-full bg-indigo-500"></span>
+              Step 07 · Hasil Clustering
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+              Hasil Clustering
+            </h1>
+            <p class="text-sm sm:text-base text-slate-500 mt-1.5">
+              Rekap anggota saham per cluster beserta nilai <span class="font-medium text-slate-700">PER</span> dan <span class="font-medium text-slate-700">PBV</span> hasil proses K-Means.
+            </p>
+          </div>
 
-      <!-- Header -->
-
-      <div class="mb-6">
-
-        <h1 class="text-2xl font-semibold text-gray-900">
-          Hasil Clustering
-        </h1>
-
-        <p class="text-sm text-gray-500 mt-1">
-          Hasil pengelompokan saham berdasarkan nilai PER dan PBV.
-        </p>
-
-      </div>
-
+          <div class="flex flex-wrap items-center gap-3 shrink-0">
+            <a
+              href="../evaluasi/dbi.php"
+              class="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold px-4 py-2.5 transition">
+              Davies-Bouldin Index
+            </a>
+            <a
+              href="../evaluasi/silhouette.php"
+              class="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold px-4 py-2.5 transition">
+              Silhouette Coefficient
+            </a>
+            <a
+              href="../clustering/detail.php"
+              class="inline-flex items-center justify-center rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold px-5 py-2.5 shadow-xs transition">
+              Detail Clustering
+            </a>
+          </div>
+        </div>
+      </section>
 
       <!-- Statistik -->
-
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-
-        <div class="bg-white border border-gray-200 rounded-xl p-5">
-
-          <p class="text-sm text-gray-500">
-            Total Saham
+      <section aria-label="Statistik Hasil Clustering" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div class="sc-card bg-white rounded-2xl border border-slate-200/90 p-6 shadow-xs">
+          <div class="flex items-start justify-between">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                Total Saham
+              </p>
+              <p class="text-3xl font-bold text-slate-900 mt-2 tabular-nums">
+                <?= e((string) $totalSaham); ?>
+              </p>
+            </div>
+            <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 ring-1 ring-indigo-100 text-base font-bold">
+              ∑
+            </span>
+          </div>
+          <p class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500">
+            Saham terpetakan ke hasil clustering
           </p>
-
-          <p class="text-2xl font-semibold text-gray-900 mt-1">
-            <?= $totalSaham; ?>
-          </p>
-
         </div>
 
-
-        <div class="bg-white border border-gray-200 rounded-xl p-5">
-
-          <p class="text-sm text-gray-500">
-            Cluster Aktif
+        <div class="sc-card bg-white rounded-2xl border border-slate-200/90 p-6 shadow-xs">
+          <div class="flex items-start justify-between">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                Cluster Aktif
+              </p>
+              <p class="text-3xl font-bold text-slate-900 mt-2 tabular-nums">
+                <?= e((string) $totalCluster); ?>
+              </p>
+            </div>
+            <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 ring-1 ring-emerald-100 text-sm font-bold">
+              K
+            </span>
+          </div>
+          <p class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500">
+            Jumlah kelompok cluster terbentuk
           </p>
-
-          <p class="text-2xl font-semibold text-gray-900 mt-1">
-            <?= $totalCluster; ?>
-          </p>
-
         </div>
-
-      </div>
-
-
-      <!-- Tombol evaluasi -->
-
-      <div class="flex flex-wrap gap-3 mb-6">
-
-        <a
-          href="../evaluasi/dbi.php"
-          class="inline-flex items-center rounded-lg
-                           bg-black px-4 py-2.5 text-sm font-medium
-                           text-white hover:bg-gray-800 transition">
-          Davies-Bouldin Index
-        </a>
-
-        <a
-          href="../evaluasi/silhouette.php"
-          class="inline-flex items-center rounded-lg
-                           border border-gray-300 px-4 py-2.5
-                           text-sm font-medium text-gray-700
-                           hover:bg-gray-50 transition">
-          Silhouette Coefficient
-        </a>
-
-        <a
-          href="../clustering/detail.php"
-          class="inline-flex items-center rounded-lg
-                           border border-gray-300 px-4 py-2.5
-                           text-sm font-medium text-gray-700
-                           hover:bg-gray-50 transition">
-          Detail Clustering
-        </a>
-
-      </div>
-
-
-      <!-- Jika belum ada hasil -->
+      </section>
 
       <?php if (empty($dataHasil)): ?>
 
-        <div class="bg-white border border-gray-200 rounded-xl p-8 text-center">
-
-          <p class="text-gray-500">
-            Belum ada hasil clustering.
+        <!-- Belum Ada Hasil -->
+        <section class="sc-card bg-white rounded-2xl border border-slate-200/90 p-12 text-center shadow-xs">
+          <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400 text-lg font-bold">
+            ∅
+          </div>
+          <p class="text-base font-semibold text-slate-800">
+            Belum ada hasil clustering
           </p>
-
-          <a
-            href="../clustering/index.php"
-            class="inline-block mt-4 rounded-lg
-                               bg-black px-4 py-2.5
-                               text-sm font-medium text-white
-                               hover:bg-gray-800 transition">
-            Proses Clustering
-          </a>
-
-        </div>
+          <p class="text-sm text-slate-500 mt-1">
+            Jalankan proses K-Means terlebih dahulu untuk melihat pengelompokan saham.
+          </p>
+          <div class="mt-5">
+            <a
+              href="../clustering/index.php"
+              class="inline-flex items-center justify-center rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold px-5 py-2.5 transition">
+              Proses Clustering
+            </a>
+          </div>
+        </section>
 
       <?php else: ?>
 
+        <!-- Ringkasan Setiap Cluster -->
+        <section class="space-y-4">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">
+              Ringkasan Cluster
+            </h2>
+            <p class="text-sm text-slate-500 mt-0.5">
+              Jumlah anggota emiten di masing-masing cluster.
+            </p>
+          </div>
 
-        <!-- Ringkasan setiap cluster -->
-
-        <div class="mb-6">
-
-          <h2 class="text-lg font-semibold text-gray-900 mb-4">
-            Ringkasan Cluster
-          </h2>
-
-
-          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-
+          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
             <?php foreach ($dataCluster as $cluster): ?>
-
-              <div class="bg-white border border-gray-200 rounded-xl p-5">
-
-                <div class="flex items-center justify-between mb-3">
-
-                  <h3 class="font-semibold text-gray-900">
+              <div class="sc-card bg-white rounded-2xl border border-slate-200/90 p-6 shadow-xs">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                  <h3 class="text-base font-bold text-slate-900">
                     <?= e($cluster['nama_cluster']); ?>
                   </h3>
-
-                  <span class="text-xs bg-gray-100 text-gray-600
-                                                 px-2.5 py-1 rounded-full">
-                    <?= count($cluster['data']); ?> saham
+                  <span class="inline-flex items-center rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700 ring-1 ring-inset ring-indigo-200/70 tabular-nums">
+                    <?= e((string) count($cluster['data'])); ?> saham
                   </span>
-
                 </div>
 
-                <p class="text-sm text-gray-500">
+                <p class="text-sm text-slate-500 leading-relaxed">
                   <?= e($cluster['keterangan']); ?>
                 </p>
-
               </div>
-
             <?php endforeach; ?>
-
           </div>
+        </section>
 
-        </div>
+        <!-- Tabel Hasil Clustering -->
+        <section class="sc-table-panel bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
+          <div class="px-6 py-5 border-b border-slate-200/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">
+                Data Hasil Clustering
+              </h2>
+              <p class="text-sm text-slate-500 mt-0.5">
+                Daftar emiten beserta nilai awal dan nilai ternormalisasi di tiap cluster.
+              </p>
+            </div>
 
-
-        <!-- Tabel hasil -->
-
-        <div class="bg-white border border-gray-200 rounded-xl">
-
-          <div class="p-5 border-b border-gray-200">
-
-            <h2 class="text-lg font-semibold text-gray-900">
-              Data Hasil Clustering
-            </h2>
-
-            <p class="text-sm text-gray-500 mt-1">
-              Daftar saham beserta cluster hasil proses K-Means.
-            </p>
-
+            <span class="inline-flex items-center rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700 self-start sm:self-auto tabular-nums">
+              Total: <?= e((string) $totalSaham); ?> Saham
+            </span>
           </div>
-
 
           <div class="overflow-x-auto">
-
-            <table class="w-full text-sm">
-
-              <thead class="bg-gray-50 border-b border-gray-200">
-
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-50/80 border-b border-slate-200 text-xs uppercase tracking-wider text-slate-500">
                 <tr>
-
-                  <th class="px-5 py-3 text-left font-semibold text-gray-600">
-                    No
-                  </th>
-
-                  <th class="px-5 py-3 text-left font-semibold text-gray-600">
-                    Kode
-                  </th>
-
-                  <th class="px-5 py-3 text-left font-semibold text-gray-600">
-                    Perusahaan
-                  </th>
-
-                  <th class="px-5 py-3 text-right font-semibold text-gray-600">
-                    PER
-                  </th>
-
-                  <th class="px-5 py-3 text-right font-semibold text-gray-600">
-                    PBV
-                  </th>
-
-                  <th class="px-5 py-3 text-right font-semibold text-gray-600">
-                    PER Normalisasi
-                  </th>
-
-                  <th class="px-5 py-3 text-right font-semibold text-gray-600">
-                    PBV Normalisasi
-                  </th>
-
-                  <th class="px-5 py-3 text-center font-semibold text-gray-600">
-                    Cluster
-                  </th>
-
+                  <th class="px-6 py-3.5 font-semibold w-16">No</th>
+                  <th class="px-6 py-3.5 font-semibold">Kode</th>
+                  <th class="px-6 py-3.5 font-semibold">Perusahaan</th>
+                  <th class="px-6 py-3.5 font-semibold text-right">PER</th>
+                  <th class="px-6 py-3.5 font-semibold text-right">PBV</th>
+                  <th class="px-6 py-3.5 font-semibold text-right">PER Normalisasi</th>
+                  <th class="px-6 py-3.5 font-semibold text-right">PBV Normalisasi</th>
+                  <th class="px-6 py-3.5 font-semibold text-center">Cluster</th>
                 </tr>
-
               </thead>
 
-
-              <tbody class="divide-y divide-gray-100">
-
+              <tbody class="divide-y divide-slate-200/70">
                 <?php foreach ($dataHasil as $index => $data): ?>
-
-                  <tr class="hover:bg-gray-50">
-
-                    <td class="px-5 py-3 text-gray-500">
-                      <?= $index + 1; ?>
+                  <tr class="hover:bg-slate-50/90 transition-colors">
+                    <td class="px-6 py-4 text-slate-500 tabular-nums">
+                      <?= e((string) ($index + 1)); ?>
                     </td>
 
-
-                    <td class="px-5 py-3 font-medium text-gray-900">
-                      <?= e($data['kode_saham']); ?>
+                    <td class="px-6 py-4">
+                      <span class="inline-flex items-center rounded-lg bg-slate-100 px-2.5 py-1 font-bold text-slate-900 tracking-wide">
+                        <?= e($data['kode_saham']); ?>
+                      </span>
                     </td>
 
-
-                    <td class="px-5 py-3 text-gray-700">
+                    <td class="px-6 py-4 font-medium text-slate-700">
                       <?= e($data['nama_perusahaan']); ?>
                     </td>
 
-
-                    <td class="px-5 py-3 text-right text-gray-700">
-                      <?= formatNumber($data['per'], 2); ?>
+                    <td class="px-6 py-4 text-right text-slate-700 tabular-nums">
+                      <?= e(formatNumber($data['per'], 2)); ?>
                     </td>
 
-
-                    <td class="px-5 py-3 text-right text-gray-700">
-                      <?= formatNumber($data['pbv'], 2); ?>
+                    <td class="px-6 py-4 text-right text-slate-700 tabular-nums">
+                      <?= e(formatNumber($data['pbv'], 2)); ?>
                     </td>
 
-
-                    <td class="px-5 py-3 text-right text-gray-700">
-                      <?= formatNumber($data['per_normalisasi'], 4); ?>
+                    <td class="px-6 py-4 text-right font-semibold text-indigo-700 tabular-nums">
+                      <?= e(formatNumber($data['per_normalisasi'], 4)); ?>
                     </td>
 
-
-                    <td class="px-5 py-3 text-right text-gray-700">
-                      <?= formatNumber($data['pbv_normalisasi'], 4); ?>
+                    <td class="px-6 py-4 text-right font-semibold text-indigo-700 tabular-nums">
+                      <?= e(formatNumber($data['pbv_normalisasi'], 4)); ?>
                     </td>
 
-
-                    <td class="px-5 py-3 text-center">
-
-                      <span
-                        class="inline-flex items-center
-                                                       rounded-full bg-gray-100
-                                                       px-3 py-1 text-xs
-                                                       font-medium text-gray-700">
+                    <td class="px-6 py-4 text-center">
+                      <span class="inline-flex items-center rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700 ring-1 ring-inset ring-indigo-200/70">
                         <?= e($data['nama_cluster']); ?>
                       </span>
-
                     </td>
-
                   </tr>
-
                 <?php endforeach; ?>
-
               </tbody>
-
             </table>
-
           </div>
-
-        </div>
+        </section>
 
       <?php endif; ?>
 
-    </div>
+      <!-- Navigasi Bawah -->
+      <div class="flex flex-wrap items-center justify-between gap-4 pt-1">
+        <a
+          href="../dashboard/index.php"
+          class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-slate-900 transition">
+          <span>←</span>
+          <span>Kembali ke Dashboard</span>
+        </a>
 
+        <div class="flex flex-wrap items-center gap-3">
+          <a
+            href="../evaluasi/dbi.php"
+            class="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold px-4 py-2.5 transition">
+            Davies-Bouldin Index
+          </a>
+
+          <a
+            href="../evaluasi/silhouette.php"
+            class="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold px-4 py-2.5 transition">
+            Silhouette Coefficient
+          </a>
+        </div>
+      </div>
+
+    </div>
   </main>
 
 </div>
