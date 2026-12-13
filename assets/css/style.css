@@ -34,7 +34,8 @@ html {
 }
 
 .sc-card,
-.sc-module-card {
+.sc-module-card,
+.sc-table-panel {
   animation: scFadeUp 0.28s ease-out both;
 }
 
@@ -53,4 +54,24 @@ html {
   background-color: #ffffff;
   color: #0f172a;
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+}
+
+/* Header tabel yang bisa diurutkan di halaman Data Saham */
+.sc-sort-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-weight: 600;
+  color: inherit;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.sc-sort-btn:hover {
+  color: var(--sc-accent);
+}
+
+.sc-sort-indicator {
+  font-size: 0.75rem;
+  opacity: 0.65;
 }
