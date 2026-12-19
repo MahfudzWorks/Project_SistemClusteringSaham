@@ -8,6 +8,7 @@ redirectIfLoggedIn();
 $error   = '';
 $success = '';
 
+// Validasi input lalu simpan akun baru dengan password ter-hash
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   $username              = trim($_POST['username'] ?? '');
   $email                 = trim($_POST['email'] ?? '');
@@ -85,10 +86,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
   <div class="min-h-screen grid lg:grid-cols-2">
 
-    <!-- Kolom Kiri: Form Register -->
     <div class="flex flex-col justify-between bg-white px-6 py-8 sm:px-12 lg:px-16">
 
-      <!-- Header Brand -->
       <div class="flex items-center justify-between">
         <a href="index.php" class="inline-flex items-center gap-3 group">
           <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-600 text-white shadow-sm shadow-brand-600/30 transition group-hover:bg-brand-700">
@@ -104,7 +103,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </a>
       </div>
 
-      <!-- Form Container -->
       <div class="mx-auto w-full max-w-md my-8">
 
         <div class="mb-7">
@@ -139,7 +137,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         <form method="POST" id="registerForm" class="space-y-4">
 
-          <!-- Username -->
           <div>
             <label for="username" class="block text-sm font-medium text-slate-700 mb-1.5">
               Username
@@ -155,7 +152,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
               class="w-full rounded-xl border border-slate-300 bg-slate-50/50 px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 transition focus:border-brand-600 focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand-600/10">
           </div>
 
-          <!-- Email -->
           <div>
             <label for="email" class="block text-sm font-medium text-slate-700 mb-1.5">
               Alamat Email
@@ -171,7 +167,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
               class="w-full rounded-xl border border-slate-300 bg-slate-50/50 px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 transition focus:border-brand-600 focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand-600/10">
           </div>
 
-          <!-- Password -->
           <div>
             <label for="password" class="block text-sm font-medium text-slate-700 mb-1.5">
               Password
@@ -199,7 +194,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </div>
           </div>
 
-          <!-- Konfirmasi Password -->
           <div>
             <label for="password_confirmation" class="block text-sm font-medium text-slate-700 mb-1.5">
               Konfirmasi Password
@@ -215,7 +209,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
               class="w-full rounded-xl border border-slate-300 bg-slate-50/50 px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 transition focus:border-brand-600 focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand-600/10">
           </div>
 
-          <!-- Submit Button -->
           <button
             type="submit"
             id="submitBtn"
@@ -240,17 +233,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
       </div>
 
-      <!-- Footer -->
       <div class="text-center text-xs text-slate-400">
         &copy; <?= date('Y'); ?> StockCluster. Seluruh hak cipta dilindungi.
       </div>
 
     </div>
 
-    <!-- Kolom Kanan: Preview Alur & Metrik Sistem (Desktop) -->
     <div class="relative hidden lg:flex flex-col justify-between overflow-hidden bg-gradient-to-br from-slate-900 via-brand-900 to-slate-950 p-12 xl:p-16 text-white">
 
-      <!-- Dekorasi Grid Halus -->
       <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(#ffffff18_1px,transparent_1px)] [background-size:20px_20px]"></div>
 
       <div class="relative z-10">
@@ -268,7 +258,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
           Mulai dari pembersihan data (PER, PBV, sektor), normalisasi Min-Max, penentuan jumlah cluster optimal dengan metode Elbow, hingga validasi kualitas cluster.
         </p>
 
-        <!-- Mini Preview Cards -->
         <div class="grid grid-cols-3 gap-3 pt-2">
           <div class="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-sm">
             <p class="text-xs text-slate-400">Tahap 1–3</p>
@@ -306,6 +295,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     const btnText = document.getElementById('btnText');
     const btnSpinner = document.getElementById('btnSpinner');
 
+    // Sinkronkan mode tampil/sembunyi untuk password dan konfirmasinya
     toggleBtn?.addEventListener('click', () => {
       const nextType = passwordInput.type === 'password' ? 'text' : 'password';
       passwordInput.type = nextType;

@@ -7,6 +7,7 @@ redirectIfLoggedIn();
 
 $error = '';
 
+// Cek kredensial user lalu regenerasi session sebelum masuk dashboard
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
   $email = trim($_POST['email'] ?? '');
@@ -75,10 +76,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
   <div class="min-h-screen grid lg:grid-cols-2">
 
-    <!-- Kolom Kiri: Form Login -->
     <div class="flex flex-col justify-between bg-white px-6 py-8 sm:px-12 lg:px-16">
 
-      <!-- Header Brand -->
       <div class="flex items-center justify-between">
         <a href="index.php" class="inline-flex items-center gap-3 group">
           <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-600 text-white shadow-sm shadow-brand-600/30 transition group-hover:bg-brand-700">
@@ -94,7 +93,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </a>
       </div>
 
-      <!-- Form Container -->
       <div class="mx-auto w-full max-w-md my-10">
 
         <div class="mb-7">
@@ -120,7 +118,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         <form method="POST" id="loginForm" class="space-y-5">
 
-          <!-- Email -->
           <div>
             <label for="email" class="block text-sm font-medium text-slate-700 mb-1.5">
               Alamat Email
@@ -138,7 +135,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </div>
           </div>
 
-          <!-- Password -->
           <div>
             <div class="flex items-center justify-between mb-1.5">
               <label for="password" class="block text-sm font-medium text-slate-700">
@@ -167,7 +163,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </div>
           </div>
 
-          <!-- Submit Button -->
           <button
             type="submit"
             id="submitBtn"
@@ -192,17 +187,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
       </div>
 
-      <!-- Footer -->
       <div class="text-center text-xs text-slate-400">
         &copy; <?= date('Y'); ?> StockCluster. Seluruh hak cipta dilindungi.
       </div>
 
     </div>
 
-    <!-- Kolom Kanan: Preview Alur & Metrik Sistem (Desktop) -->
     <div class="relative hidden lg:flex flex-col justify-between overflow-hidden bg-gradient-to-br from-slate-900 via-brand-900 to-slate-950 p-12 xl:p-16 text-white">
 
-      <!-- Dekorasi Grid Halus -->
       <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(#ffffff18_1px,transparent_1px)] [background-size:20px_20px]"></div>
 
       <div class="relative z-10">
@@ -220,7 +212,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
           Mulai dari pembersihan data (PER, PBV, sektor), normalisasi Min-Max, penentuan jumlah cluster optimal dengan metode Elbow, hingga validasi kualitas cluster.
         </p>
 
-        <!-- Mini Preview Cards -->
         <div class="grid grid-cols-3 gap-3 pt-2">
           <div class="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-sm">
             <p class="text-xs text-slate-400">Tahap 1–3</p>
@@ -262,6 +253,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       passwordInput.type = isPassword ? 'text' : 'password';
     });
 
+    // Kunci tombol submit saat form valid untuk cegah double-submit
     loginForm?.addEventListener('submit', () => {
       if (loginForm.checkValidity()) {
         submitBtn.disabled = true;
