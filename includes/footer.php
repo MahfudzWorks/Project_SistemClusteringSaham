@@ -2,6 +2,7 @@
 </div>
 </div>
 
+<!-- Footer utama aplikasi -->
 <footer class="border-t border-slate-200/80 bg-white">
   <div class="px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
     <span>&copy; <?= date('Y'); ?> StockCluster &mdash; Sistem Clustering Saham</span>
@@ -10,6 +11,7 @@
 </footer>
 
 <script>
+  // Kontrol buka/tutup drawer sidebar di layar mobile
   const mobileSidebarBtn = document.getElementById('mobileSidebarBtn');
   const closeSidebarBtn = document.getElementById('closeSidebarBtn');
   const mainSidebar = document.getElementById('mainSidebar');

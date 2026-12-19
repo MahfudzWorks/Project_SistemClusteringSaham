@@ -1,57 +1,34 @@
 <?php
 
-
-/**
- * Membersihkan output HTML
- */
+// Escape output agar aman dari XSS
 function e($value)
 {
   return htmlspecialchars($value ?? '', ENT_QUOTES, 'UTF-8');
 }
 
-
-/**
- * Format angka
- *
- * Contoh:
- * 18.520000 → 18.52
- */
+// Format angka desimal (misal: 18.520000 menjadi 18.52)
 function formatNumber($number, $decimal = 2)
 {
-  return number_format(
-    (float) $number,
-    $decimal,
-    '.',
-    ','
-  );
+  return number_format((float) $number, $decimal, '.', ',');
 }
 
-
-/**
- * Redirect ke halaman tertentu
- */
+// Redirect ke URL tujuan lalu hentikan eksekusi
 function redirect($url)
 {
   header("Location: $url");
   exit;
 }
 
-
-/**
- * Membuat flash message
- */
+// Simpan flash message ke session untuk ditampilkan sekali
 function setFlash($type, $message)
 {
   $_SESSION['flash'] = [
     'type' => $type,
-    'message' => $message
+    'message' => $message,
   ];
 }
 
-
-/**
- * Mengambil flash message
- */
+// Ambil dan hapus flash message dari session
 function getFlash()
 {
   if (!isset($_SESSION['flash'])) {
@@ -59,7 +36,6 @@ function getFlash()
   }
 
   $flash = $_SESSION['flash'];
-
   unset($_SESSION['flash']);
 
   return $flash;

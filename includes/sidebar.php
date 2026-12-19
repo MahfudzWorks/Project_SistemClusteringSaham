@@ -1,7 +1,10 @@
 <?php
+
+// Path dasar dan URI aktif untuk menandai menu
 $basePath = $basePath ?? '../../';
 $currentUri = $_SERVER['REQUEST_URI'] ?? '';
 
+// Menu alur utama clustering
 $mainMenu = [
   ['label' => 'Dashboard', 'step' => '00', 'href' => $basePath . 'modules/dashboard/index.php', 'match' => '/modules/dashboard/'],
   ['label' => 'Data Saham', 'step' => '01', 'href' => $basePath . 'modules/saham/index.php', 'match' => '/modules/saham/'],
@@ -11,6 +14,7 @@ $mainMenu = [
   ['label' => 'K-Means Clustering', 'step' => '05', 'href' => $basePath . 'modules/clustering/index.php', 'match' => '/modules/clustering/'],
 ];
 
+// Menu evaluasi metrik dan hasil akhir
 $evalMenu = [
   ['label' => 'Davies-Bouldin Index', 'href' => $basePath . 'modules/evaluasi/dbi.php', 'match' => '/modules/evaluasi/dbi.php'],
   ['label' => 'Silhouette Coefficient', 'href' => $basePath . 'modules/evaluasi/silhouette.php', 'match' => '/modules/evaluasi/silhouette.php'],
@@ -18,10 +22,10 @@ $evalMenu = [
 ];
 ?>
 
-<!-- Backdrop Mobile -->
+<!-- Backdrop drawer mobile -->
 <div id="sidebarBackdrop" class="fixed inset-0 z-40 hidden bg-slate-900/40 backdrop-blur-xs lg:hidden"></div>
 
-<!-- Sidebar -->
+<!-- Sidebar navigasi -->
 <aside
   id="mainSidebar"
   class="fixed inset-y-0 left-0 z-50 w-72 -translate-x-full border-r border-slate-200 bg-white transition-transform duration-200 ease-out lg:static lg:z-auto lg:w-64 lg:translate-x-0 lg:shrink-0">
@@ -29,7 +33,7 @@ $evalMenu = [
   <div class="flex h-full flex-col justify-between p-5">
     <div class="space-y-6">
 
-      <!-- Judul Mobile -->
+      <!-- Header drawer mobile -->
       <div class="flex items-center justify-between lg:hidden border-b border-slate-100 pb-4">
         <span class="text-sm font-bold text-slate-900">Navigasi Pipeline</span>
         <button
@@ -43,7 +47,7 @@ $evalMenu = [
         </button>
       </div>
 
-      <!-- Menu Utama -->
+      <!-- Navigasi pipeline -->
       <div>
         <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2.5">
           Alur Clustering
@@ -68,7 +72,7 @@ $evalMenu = [
 
       <div class="border-t border-slate-200/80"></div>
 
-      <!-- Menu Evaluasi & Hasil -->
+      <!-- Navigasi evaluasi -->
       <div>
         <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2.5">
           Evaluasi &amp; Output
@@ -90,7 +94,7 @@ $evalMenu = [
 
     </div>
 
-    <!-- Info Singkat Metode -->
+    <!-- Ringkasan metode -->
     <div class="mt-6 rounded-2xl border border-slate-200/80 bg-slate-50 p-3.5 text-xs text-slate-500">
       <p class="font-semibold text-slate-700">Metode Aktif</p>
       <p class="mt-1">Min-Max &bull; Elbow &bull; K-Means &bull; DBI &amp; Silhouette</p>

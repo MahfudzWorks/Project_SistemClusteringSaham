@@ -1,20 +1,17 @@
 <?php
 
+// Mulai session hanya jika belum aktif
 if (session_status() === PHP_SESSION_NONE) {
   session_start();
 }
 
-/**
- * Mengecek apakah user sudah login
- */
+// Cek status login user
 function isLoggedIn()
 {
   return isset($_SESSION['user_id']);
 }
 
-/**
- * Memaksa user untuk login
- */
+// Arahkan ke halaman login jika belum terautentikasi
 function requireLogin()
 {
   if (!isLoggedIn()) {
@@ -23,9 +20,7 @@ function requireLogin()
   }
 }
 
-/**
- * Jika sudah login, arahkan ke dashboard
- */
+// Arahkan ke dashboard jika user sudah login
 function redirectIfLoggedIn()
 {
   if (isLoggedIn()) {

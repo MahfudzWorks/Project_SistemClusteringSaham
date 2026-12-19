@@ -1,4 +1,6 @@
 <?php
+
+// Mulai session jika belum aktif
 if (session_status() === PHP_SESSION_NONE) {
   session_start();
 }
@@ -7,6 +9,7 @@ $basePath = $basePath ?? '../../';
 $pageTitle = $pageTitle ?? 'StockCluster';
 $currentUri = $_SERVER['REQUEST_URI'] ?? '';
 
+// Cek kecocokan URL untuk status menu aktif
 function isNavActive(string $needle, string $uri): bool
 {
   return strpos($uri, $needle) !== false;
@@ -21,6 +24,7 @@ function isNavActive(string $needle, string $uri): bool
   <title><?= htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8'); ?> - StockCluster</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
+    // Konfigurasi palet warna utama Tailwind
     tailwind.config = {
       theme: {
         extend: {
@@ -41,11 +45,11 @@ function isNavActive(string $needle, string $uri): bool
 
 <body class="min-h-screen flex flex-col bg-slate-50 text-slate-900 antialiased">
 
-  <!-- Top Navbar -->
+  <!-- Navbar atas -->
   <header class="sticky top-0 z-30 h-16 border-b border-slate-200/80 bg-white/95 backdrop-blur">
     <div class="h-full px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
 
-      <!-- Kiri: Toggle Mobile + Brand + Quick Links -->
+      <!-- Brand dan navigasi utama -->
       <div class="flex items-center gap-6">
         <button
           type="button"
@@ -72,6 +76,7 @@ function isNavActive(string $needle, string $uri): bool
 
         <nav class="hidden xl:flex items-center gap-1 text-sm">
           <?php
+          // Daftar menu cepat di header
           $quickNav = [
             ['label' => 'Dashboard', 'path' => 'modules/dashboard/index.php', 'match' => '/modules/dashboard/'],
             ['label' => 'Data Saham', 'path' => 'modules/saham/index.php', 'match' => '/modules/saham/'],
@@ -94,7 +99,7 @@ function isNavActive(string $needle, string $uri): bool
         </nav>
       </div>
 
-      <!-- Kanan: Info User & Logout -->
+      <!-- Info user dan logout -->
       <div class="flex items-center gap-3 sm:gap-4">
         <div class="hidden sm:flex items-center gap-2.5 rounded-xl border border-slate-200/80 bg-slate-50 px-3 py-1.5">
           <span class="flex h-6 w-6 items-center justify-center rounded-full bg-brand-100 text-xs font-bold text-brand-700">
