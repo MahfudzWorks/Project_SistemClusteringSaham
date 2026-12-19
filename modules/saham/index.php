@@ -9,9 +9,7 @@ requireLogin();
 $pageTitle = 'Data Saham';
 $basePath  = '../../';
 
-// ==========================================
-// Ambil Data Saham
-// ==========================================
+// Ambil daftar emiten terurut abjad untuk tabel dan ringkasan
 $stmt = $conn->query("
     SELECT
         id_saham,
@@ -25,7 +23,6 @@ $stmt = $conn->query("
 
 $dataSaham = $stmt->fetchAll();
 
-// Statistik ringkas untuk kartu info
 $totalSaham = count($dataSaham);
 $avgPer     = 0.0;
 $avgPbv     = 0.0;
@@ -46,14 +43,11 @@ require_once '../../includes/header.php';
 
 <div class="flex min-h-screen bg-slate-50 text-slate-800">
 
-  <!-- Sidebar -->
   <?php require_once '../../includes/sidebar.php'; ?>
 
-  <!-- Main Content -->
   <main class="flex-1 min-w-0">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
 
-      <!-- Top Header -->
       <section class="bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-7 shadow-xs">
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
           <div>
@@ -84,7 +78,6 @@ require_once '../../includes/header.php';
         </div>
       </section>
 
-      <!-- Ringkasan Statistik -->
       <section aria-label="Ringkasan Data Saham" class="grid grid-cols-1 md:grid-cols-3 gap-5">
         <div class="sc-card bg-white rounded-2xl border border-slate-200/90 p-6 shadow-xs">
           <div class="flex items-start justify-between">
@@ -144,7 +137,6 @@ require_once '../../includes/header.php';
         </div>
       </section>
 
-      <!-- Tabel Data Saham -->
       <section class="sc-table-panel bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
         <div class="px-6 py-5 border-b border-slate-200/80 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           <div>
@@ -302,7 +294,6 @@ require_once '../../includes/header.php';
         <?php endif; ?>
       </section>
 
-      <!-- Navigasi Bawah -->
       <div class="flex items-center justify-between pt-1">
         <a
           href="../dashboard/index.php"

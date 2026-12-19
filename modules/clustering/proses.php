@@ -9,11 +9,7 @@ requireLogin();
 
 $basePath = '../../';
 
-/*
-|--------------------------------------------------------------------------
-| Helper tampilan pesan proses jika gagal/validasi tidak terpenuhi
-|--------------------------------------------------------------------------
-*/
+// Tampilkan halaman error terpisah jika validasi atau proses gagal
 function renderProcessError(string $title, string $message, string $backUrl = 'index.php'): void
 {
   global $pageTitle, $basePath;
@@ -56,20 +52,11 @@ function renderProcessError(string $title, string $message, string $backUrl = 'i
   exit;
 }
 
-/*
-|--------------------------------------------------------------------------
-| Pastikan request menggunakan POST
-|--------------------------------------------------------------------------
-*/
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
   redirect('index.php');
 }
 
-/*
-|--------------------------------------------------------------------------
-| Ambil & validasi nilai K
-|--------------------------------------------------------------------------
-*/
+// Clamp K ke rentang 2..10
 $k = isset($_POST['k']) ? (int) $_POST['k'] : 3;
 
 if ($k < 2) {
@@ -80,11 +67,6 @@ if ($k > 10) {
   $k = 10;
 }
 
-/*
-|--------------------------------------------------------------------------
-| Ambil data normalisasi
-|--------------------------------------------------------------------------
-*/
 $stmt = $conn->query("
     SELECT
         n.id_saham,
@@ -101,11 +83,6 @@ $stmt = $conn->query("
 $data       = $stmt->fetchAll();
 $jumlahData = count($data);
 
-/*
-|--------------------------------------------------------------------------
-| Validasi jumlah data terhadap K
-|--------------------------------------------------------------------------
-*/
 if ($jumlahData < 2) {
   renderProcessError(
     'Data belum mencukupi',
@@ -122,21 +99,12 @@ if ($jumlahData < $k) {
   );
 }
 
-/*
-|--------------------------------------------------------------------------
-| Proses K-Means
-|--------------------------------------------------------------------------
-*/
 $hasilKMeans    = kMeansClustering($data, $k, 100);
 $centroids      = $hasilKMeans['centroids'];
 $clusterAnggota = $hasilKMeans['clusterAnggota'];
 $iteration      = $hasilKMeans['iteration'];
 
-/*
-|--------------------------------------------------------------------------
-| Simpan hasil ke database
-|--------------------------------------------------------------------------
-*/
+// Reset & tulis ulang cluster + mapping saham secara atomik
 $conn->beginTransaction();
 
 try {
@@ -197,11 +165,7 @@ try {
   );
 }
 
-/*
-|--------------------------------------------------------------------------
-| Simpan hasil sementara ke session & redirect ke detail
-|--------------------------------------------------------------------------
-*/
+// Simpan metadata iterasi & centroid di session untuk halaman detail
 $_SESSION['kmeans'] = [
   'k'               => $k,
   'iteration'       => $iteration,

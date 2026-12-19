@@ -10,11 +10,7 @@ requireLogin();
 $pageTitle = 'Normalisasi';
 $basePath  = '../../';
 
-/*
-|--------------------------------------------------------------------------
-| Ambil data saham
-|--------------------------------------------------------------------------
-*/
+// Ambil emiten yang punya nilai PER dan PBV lengkap
 $stmt = $conn->query("
     SELECT
         id_saham,
@@ -30,11 +26,6 @@ $stmt = $conn->query("
 
 $dataSaham = $stmt->fetchAll();
 
-/*
-|--------------------------------------------------------------------------
-| Proses normalisasi
-|--------------------------------------------------------------------------
-*/
 $hasilNormalisasi = normalizeMinMax($dataSaham);
 
 $dataNormalisasi = $hasilNormalisasi['data'];
@@ -45,13 +36,8 @@ $maxPER = $hasilNormalisasi['maxPER'];
 $minPBV = $hasilNormalisasi['minPBV'];
 $maxPBV = $hasilNormalisasi['maxPBV'];
 
-/*
-|--------------------------------------------------------------------------
-| Simpan hasil normalisasi
-|--------------------------------------------------------------------------
-*/
-$pesan     = '';
-$statusPesan = 'info'; // info | success | error
+$pesan       = '';
+$statusPesan = 'info';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   if (count($dataNormalisasi) === 0) {
@@ -61,10 +47,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     try {
       $conn->beginTransaction();
 
-      /*
-       * Hapus hasil normalisasi sebelumnya agar data tetap sinkron
-       * apabila proses normalisasi dijalankan ulang.
-       */
+      // Timpa tabel normalisasi agar hasil tetap selaras dengan data saham terbaru
       $conn->exec("DELETE FROM normalisasi");
 
       $stmtInsert = $conn->prepare("
@@ -98,11 +81,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   }
 }
 
-/*
-|--------------------------------------------------------------------------
-| Cek jumlah data yang sudah tersimpan
-|--------------------------------------------------------------------------
-*/
 $stmt = $conn->query("
     SELECT COUNT(*) AS total
     FROM normalisasi
@@ -120,7 +98,6 @@ require_once '../../includes/header.php';
   <main class="flex-1 min-w-0">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
 
-      <!-- Top Header -->
       <section class="bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-7 shadow-xs">
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
           <div>
@@ -155,7 +132,6 @@ require_once '../../includes/header.php';
         </div>
       </section>
 
-      <!-- Pesan Status -->
       <?php if ($pesan !== ''): ?>
         <?php
         $alertClasses = match ($statusPesan) {
@@ -171,7 +147,6 @@ require_once '../../includes/header.php';
         </div>
       <?php endif; ?>
 
-      <!-- Rumus Min-Max Normalization -->
       <section class="sc-card bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-7 shadow-xs">
         <h2 class="text-lg font-bold text-slate-900">
           Rumus Min-Max Normalization
@@ -187,7 +162,6 @@ require_once '../../includes/header.php';
         </div>
       </section>
 
-      <!-- Nilai Min & Max -->
       <section aria-label="Nilai Minimum dan Maksimum" class="grid grid-cols-1 md:grid-cols-2 gap-5">
         <div class="sc-card bg-white rounded-2xl border border-slate-200/90 p-6 shadow-xs">
           <div class="flex items-center justify-between">
@@ -252,7 +226,6 @@ require_once '../../includes/header.php';
         </div>
       </section>
 
-      <!-- Tabel Hasil Normalisasi -->
       <section class="sc-table-panel bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
         <div class="px-6 py-5 border-b border-slate-200/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
@@ -336,7 +309,6 @@ require_once '../../includes/header.php';
         <?php endif; ?>
       </section>
 
-      <!-- Footer Navigasi & Status Database -->
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pt-1">
         <p class="text-sm text-slate-500">
           Data tersimpan di database:

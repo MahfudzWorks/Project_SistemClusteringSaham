@@ -6,16 +6,11 @@ require_once '../../includes/functions.php';
 
 requireLogin();
 
-// ==========================================
-// Pastikan Request POST
-// ==========================================
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
   redirect('index.php');
 }
 
-// ==========================================
-// Validasi ID Saham
-// ==========================================
+// Tolak ID non-numerik atau nol/negatif
 $rawId = $_POST['id_saham'] ?? '';
 
 if (!is_numeric($rawId)) {
@@ -28,13 +23,10 @@ if ($id_saham <= 0) {
   redirect('index.php');
 }
 
-// ==========================================
-// Hapus Data Saham & Relasi Terkait
-// ==========================================
+// Hapus relasi dulu biar aman kalau FK belum pakai cascade
 try {
   $conn->beginTransaction();
 
-  // Hapus data turunan jika tabel tidak memakai ON DELETE CASCADE
   $stmtHasil = $conn->prepare("DELETE FROM hasil_cluster WHERE id_saham = ?");
   $stmtHasil->execute([$id_saham]);
 

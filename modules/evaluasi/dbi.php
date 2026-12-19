@@ -10,11 +10,7 @@ requireLogin();
 $pageTitle = 'Davies-Bouldin Index';
 $basePath  = '../../';
 
-/*
-|--------------------------------------------------------------------------
-| Ambil data hasil clustering
-|--------------------------------------------------------------------------
-*/
+// Ambil hasil cluster beserta fitur normalisasi untuk hitung DBI
 $stmt = $conn->query("
     SELECT
         hc.id_saham,
@@ -36,11 +32,7 @@ $stmt = $conn->query("
 
 $dataHasil = $stmt->fetchAll();
 
-/*
-|--------------------------------------------------------------------------
-| Kelompokkan data berdasarkan cluster
-|--------------------------------------------------------------------------
-*/
+// Bentuk array titik [PER, PBV] per cluster sesuai format helper DBI
 $clusters = [];
 
 foreach ($dataHasil as $data) {
@@ -60,11 +52,6 @@ foreach ($dataHasil as $data) {
   ];
 }
 
-/*
-|--------------------------------------------------------------------------
-| Proses Davies-Bouldin Index
-|--------------------------------------------------------------------------
-*/
 $hasilDBI = calculateDaviesBouldin($clusters);
 
 $centroidsDBI  = $hasilDBI['centroids'];
@@ -82,7 +69,6 @@ require_once '../../includes/header.php';
   <main class="flex-1 min-w-0">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
 
-      <!-- Top Header -->
       <section class="bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-7 shadow-xs">
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
           <div>
@@ -117,7 +103,6 @@ require_once '../../includes/header.php';
 
       <?php if ($nilaiDBI === null): ?>
 
-        <!-- Data Belum Mencukupi -->
         <section class="sc-card bg-white rounded-2xl border border-slate-200/90 p-12 text-center shadow-xs">
           <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400 text-lg font-bold">
             ∅
@@ -139,7 +124,6 @@ require_once '../../includes/header.php';
 
       <?php else: ?>
 
-        <!-- Skor Utama DBI -->
         <section class="sc-card relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 text-white p-8 shadow-xs border border-slate-800 text-center">
           <div class="sc-hero-glow" aria-hidden="true"></div>
           <div class="relative max-w-2xl mx-auto">
@@ -158,7 +142,6 @@ require_once '../../includes/header.php';
           </div>
         </section>
 
-        <!-- Interpretasi -->
         <section class="sc-card bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-7 shadow-xs">
           <h2 class="text-lg font-bold text-slate-900">
             Interpretasi
@@ -168,7 +151,6 @@ require_once '../../includes/header.php';
           </p>
         </section>
 
-        <!-- Detail Perhitungan per Cluster -->
         <section class="sc-table-panel bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
           <div class="px-6 py-5 border-b border-slate-200/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
@@ -233,7 +215,6 @@ require_once '../../includes/header.php';
           </div>
         </section>
 
-        <!-- Navigasi Bawah -->
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pt-1">
           <a
             href="../hasil/index.php"

@@ -9,11 +9,7 @@ requireLogin();
 $pageTitle = 'Detail K-Means Clustering';
 $basePath  = '../../';
 
-/*
-|--------------------------------------------------------------------------
-| Pastikan hasil K-Means tersedia
-|--------------------------------------------------------------------------
-*/
+// Balik ke index kalau belum ada sesi hasil clustering
 if (!isset($_SESSION['kmeans'])) {
   redirect('index.php');
 }
@@ -23,11 +19,7 @@ $k         = $kmeans['k'];
 $iteration = $kmeans['iteration'];
 $centroids = $kmeans['centroids'];
 
-/*
-|--------------------------------------------------------------------------
-| Ambil hasil clustering dari database
-|--------------------------------------------------------------------------
-*/
+// Gabungkan hasil cluster dengan data saham, normalisasi, dan label cluster
 $stmt = $conn->query("
     SELECT
         hc.id_hasil,
@@ -63,11 +55,7 @@ $stmt = $conn->query("
 
 $dataHasil = $stmt->fetchAll();
 
-/*
-|--------------------------------------------------------------------------
-| Kelompokkan data berdasarkan ID cluster sebenarnya
-|--------------------------------------------------------------------------
-*/
+// Pisahkan anggota per id_cluster untuk rendering tabel detail
 $dataCluster = [];
 
 foreach ($dataHasil as $data) {
@@ -84,11 +72,6 @@ foreach ($dataHasil as $data) {
   $dataCluster[$idCluster]['data'][] = $data;
 }
 
-/*
-|--------------------------------------------------------------------------
-| Ambil daftar cluster dari database
-|--------------------------------------------------------------------------
-*/
 $stmtCluster = $conn->query("
     SELECT
         id_cluster,
@@ -100,11 +83,7 @@ $stmtCluster = $conn->query("
 
 $dataClusterDB = $stmtCluster->fetchAll();
 
-/*
-|--------------------------------------------------------------------------
-| Buat mapping centroid berdasarkan urutan cluster database
-|--------------------------------------------------------------------------
-*/
+// Pasangkan centroid dari session sesuai urutan cluster di DB
 $clusterDenganCentroid = [];
 
 foreach ($dataClusterDB as $index => $cluster) {
@@ -134,7 +113,6 @@ require_once '../../includes/header.php';
 
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
 
-      <!-- Top Header -->
       <section class="bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-7 shadow-xs">
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
           <div>
@@ -165,7 +143,6 @@ require_once '../../includes/header.php';
         </div>
       </section>
 
-      <!-- Statistik -->
       <section aria-label="Statistik K-Means" class="grid grid-cols-1 md:grid-cols-3 gap-5">
         <div class="sc-card bg-white rounded-2xl border border-slate-200/90 p-6 shadow-xs">
           <div class="flex items-start justify-between">
@@ -225,7 +202,6 @@ require_once '../../includes/header.php';
         </div>
       </section>
 
-      <!-- Centroid Akhir -->
       <section class="sc-table-panel bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
         <div class="px-6 py-5 border-b border-slate-200/80">
           <h2 class="text-lg font-bold text-slate-900">
@@ -267,7 +243,6 @@ require_once '../../includes/header.php';
         </div>
       </section>
 
-      <!-- Detail Setiap Cluster -->
       <?php foreach ($clusterDenganCentroid as $cluster): ?>
         <?php
         $idCluster = $cluster['id_cluster'];
@@ -352,7 +327,6 @@ require_once '../../includes/header.php';
         </section>
       <?php endforeach; ?>
 
-      <!-- Navigasi Evaluasi & Hasil -->
       <div class="flex flex-wrap items-center justify-between gap-4 pt-1">
         <a
           href="index.php"

@@ -9,11 +9,7 @@ requireLogin();
 $pageTitle = 'Preprocessing';
 $basePath  = '../../';
 
-/*
-|--------------------------------------------------------------------------
-| Ambil data saham
-|--------------------------------------------------------------------------
-*/
+// Ambil semua emiten untuk dicek kelengkapan kode dan nilai numeriknya
 $stmt = $conn->query("
     SELECT
         id_saham,
@@ -27,11 +23,7 @@ $stmt = $conn->query("
 
 $dataSaham = $stmt->fetchAll();
 
-/*
-|--------------------------------------------------------------------------
-| Statistik & validasi data
-|--------------------------------------------------------------------------
-*/
+// Tandai tiap baris apakah layak masuk normalisasi
 $totalData      = count($dataSaham);
 $dataValid      = 0;
 $dataTidakValid = 0;
@@ -63,7 +55,6 @@ require_once '../../includes/header.php';
   <main class="flex-1 min-w-0">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
 
-      <!-- Top Header -->
       <section class="bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-7 shadow-xs">
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
           <div>
@@ -96,7 +87,6 @@ require_once '../../includes/header.php';
         </div>
       </section>
 
-      <!-- Statistik -->
       <section aria-label="Statistik Preprocessing" class="grid grid-cols-1 md:grid-cols-3 gap-5">
         <div class="sc-card bg-white rounded-2xl border border-slate-200/90 p-6 shadow-xs">
           <div class="flex items-start justify-between">
@@ -156,7 +146,6 @@ require_once '../../includes/header.php';
         </div>
       </section>
 
-      <!-- Informasi Tahap Preprocessing -->
       <section class="bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-7 shadow-xs">
         <h2 class="text-lg font-bold text-slate-900">
           Tahap Preprocessing
@@ -210,7 +199,6 @@ require_once '../../includes/header.php';
         </div>
       </section>
 
-      <!-- Tabel Hasil Preprocessing -->
       <section class="sc-table-panel bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
         <div class="px-6 py-5 border-b border-slate-200/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
@@ -310,7 +298,6 @@ require_once '../../includes/header.php';
         <?php endif; ?>
       </section>
 
-      <!-- Navigasi Bawah -->
       <div class="flex items-center justify-between pt-1">
         <a
           href="../dashboard/index.php"
@@ -322,7 +309,7 @@ require_once '../../includes/header.php';
         <?php if ($dataValid > 0): ?>
           <a
             href="../normalisasi/index.php"
-            class="inline-flex items-center justify-center rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold px-5 py-2.5 shadow-xs transition">
+            class="inline-flex items-center justify-center rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold px-5 py-3 shadow-xs transition">
             Lanjut ke Normalisasi →
           </a>
         <?php endif; ?>

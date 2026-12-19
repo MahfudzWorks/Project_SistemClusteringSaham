@@ -3,65 +3,76 @@
 require_once '../../config/database.php';
 require_once '../../includes/auth.php';
 require_once '../../includes/functions.php';
-require_once '../../algorithms/Elbow.php';
 
 requireLogin();
 
-$pageTitle = 'Metode Elbow';
+$pageTitle = 'Dashboard';
 $basePath  = '../../';
 
-/*
-|--------------------------------------------------------------------------
-| Ambil data hasil normalisasi
-|--------------------------------------------------------------------------
-*/
-$stmt = $conn->query("
-    SELECT
-        n.id_saham,
-        s.kode_saham,
-        s.nama_perusahaan,
-        n.per_normalisasi,
-        n.pbv_normalisasi
-    FROM normalisasi n
-    INNER JOIN saham s
-        ON n.id_saham = s.id_saham
-    ORDER BY s.kode_saham ASC
-");
+// Hitung ringkasan data utama untuk KPI dan status alur
+$totalSaham    = (int) ($conn->query("SELECT COUNT(*) AS total FROM saham")->fetch()['total'] ?? 0);
+$totalCluster  = (int) ($conn->query("SELECT COUNT(*) AS total FROM cluster")->fetch()['total'] ?? 0);
+$totalHasil    = (int) ($conn->query("SELECT COUNT(*) AS total FROM hasil_cluster")->fetch()['total'] ?? 0);
 
-$data = $stmt->fetchAll();
-
-/*
-|--------------------------------------------------------------------------
-| Hitung nilai Elbow
-|--------------------------------------------------------------------------
-*/
-$hasilElbow = [];
-
-if (count($data) >= 2) {
-  $maksimalK = min(6, count($data));
-
-  for ($k = 2; $k <= $maksimalK; $k++) {
-    $sse = calculateSSE($data, $k);
-
-    $hasilElbow[] = [
-      'k'   => $k,
-      'sse' => $sse
-    ];
-  }
-}
-
-/*
-|--------------------------------------------------------------------------
-| Data grafik
-|--------------------------------------------------------------------------
-*/
-$labelGrafik = [];
-$dataGrafik  = [];
-
-foreach ($hasilElbow as $hasil) {
-  $labelGrafik[] = 'K = ' . $hasil['k'];
-  $dataGrafik[]  = round((float) $hasil['sse'], 6);
-}
+// Daftar langkah pipeline; flag ready dipakai juga untuk filter modul di UI
+$pipelineSteps = [
+  [
+    'step'  => '01',
+    'title' => 'Data Saham',
+    'desc'  => 'Kode, nama emiten, PER, PBV, dan sektor.',
+    'url'   => '../saham/index.php',
+    'badge' => $totalSaham . ' data',
+    'ready' => $totalSaham > 0,
+  ],
+  [
+    'step'  => '02',
+    'title' => 'Preprocessing',
+    'desc'  => 'Cek data kosong, nilai negatif, dan tidak valid.',
+    'url'   => '../preprocessing/index.php',
+    'badge' => 'Validasi',
+    'ready' => $totalSaham > 0,
+  ],
+  [
+    'step'  => '03',
+    'title' => 'Normalisasi',
+    'desc'  => 'Skala ulang PER dan PBV dengan metode Min-Max.',
+    'url'   => '../normalisasi/index.php',
+    'badge' => 'Min-Max',
+    'ready' => $totalSaham > 0,
+  ],
+  [
+    'step'  => '04',
+    'title' => 'Metode Elbow',
+    'desc'  => 'Evaluasi WCSS/SSE untuk menentukan nilai K optimal.',
+    'url'   => '../elbow/index.php',
+    'badge' => 'Cari K',
+    'ready' => $totalSaham > 0,
+  ],
+  [
+    'step'  => '05',
+    'title' => 'K-Means Clustering',
+    'desc'  => 'Hitung centroid, jarak Euclidean, dan iterasi cluster.',
+    'url'   => '../clustering/index.php',
+    'badge' => $totalCluster . ' cluster',
+    'ready' => $totalCluster > 0,
+  ],
+  [
+    'step'  => '06',
+    'title' => 'Evaluasi DBI & Silhouette',
+    'desc'  => 'Ukur kualitas cluster dengan DBI dan Silhouette.',
+    'url'   => '../evaluasi/dbi.php',
+    'badge' => 'DBI / Sil',
+    'ready' => $totalHasil > 0,
+  ],
+  [
+    'step'  => '07',
+    'title' => 'Hasil Clustering',
+    'desc'  => 'Lihat rekap anggota saham per cluster.',
+    'url'   => '../hasil/index.php',
+    'badge' => $totalHasil . ' hasil',
+    'ready' => $totalHasil > 0,
+  ],
+];
 
 require_once '../../includes/header.php';
 ?>
@@ -73,241 +84,172 @@ require_once '../../includes/header.php';
   <main class="flex-1 min-w-0">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
 
-      <!-- Top Header -->
-      <section class="bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-7 shadow-xs">
-        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
-          <div>
-            <div class="inline-flex items-center gap-2 rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700 ring-1 ring-inset ring-indigo-200/70 mb-3">
-              <span class="h-1.5 w-1.5 rounded-full bg-indigo-500"></span>
-              Step 04 · Elbow Method
+      <section class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 text-white p-6 sm:p-8 shadow-sm border border-slate-800">
+        <div class="sc-hero-glow" aria-hidden="true"></div>
+        <div class="relative flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+          <div class="max-w-2xl">
+            <div class="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-indigo-200 ring-1 ring-inset ring-white/15 mb-3">
+              <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
+              K-Means Stock Analytics
             </div>
-            <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
-              Metode Elbow
+            <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">
+              Dashboard Clustering Saham
             </h1>
-            <p class="text-sm sm:text-base text-slate-500 mt-1.5">
-              Evaluasi nilai <span class="font-medium text-slate-700">SSE (Sum of Squared Errors)</span> untuk membantu menentukan jumlah cluster optimal sebelum K-Means.
+            <p class="text-sm sm:text-base text-slate-300 mt-2 leading-relaxed">
+              Kelola data emiten, bersihkan anomali, normalisasi fitur PER &amp; PBV, tentukan jumlah cluster optimal, dan evaluasi hasil pengelompokan.
             </p>
           </div>
 
           <div class="flex flex-wrap items-center gap-3 shrink-0">
             <a
-              href="../normalisasi/index.php"
-              class="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold px-4 py-2.5 transition">
-              ← Normalisasi
+              href="../saham/tambah.php"
+              class="inline-flex items-center justify-center rounded-xl bg-white/10 hover:bg-white/15 text-white text-sm font-medium px-4 py-2.5 ring-1 ring-inset ring-white/20 transition">
+              + Tambah Saham
             </a>
-            <?php if (count($data) >= 2): ?>
-              <a
-                href="../clustering/index.php"
-                class="inline-flex items-center justify-center rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold px-5 py-2.5 shadow-xs transition">
-                Lanjut ke K-Means →
-              </a>
-            <?php endif; ?>
+            <a
+              href="../clustering/index.php"
+              class="inline-flex items-center justify-center rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-sm font-semibold px-5 py-2.5 shadow-sm transition">
+              Jalankan K-Means →
+            </a>
           </div>
         </div>
       </section>
 
-      <!-- Informasi Metode Elbow -->
-      <section class="sc-card bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-7 shadow-xs">
-        <h2 class="text-lg font-bold text-slate-900">
-          Tentang Metode Elbow
-        </h2>
-        <p class="text-sm text-slate-500 mt-1.5 leading-relaxed">
-          Metode Elbow digunakan untuk membantu menentukan jumlah cluster yang optimal. Perhitungan dilakukan menggunakan nilai SSE (Sum of Squared Errors) pada beberapa kandidat jumlah cluster (K). Titik siku dipilih saat laju penurunan SSE mulai melandai.
-        </p>
-      </section>
-
-      <?php if (count($data) < 2): ?>
-
-        <!-- Data Belum Mencukupi -->
-        <section class="sc-card bg-white rounded-2xl border border-slate-200/90 p-12 text-center shadow-xs">
-          <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400 text-lg font-bold">
-            ∅
-          </div>
-          <h2 class="text-lg font-bold text-slate-900">
-            Data belum mencukupi
-          </h2>
-          <p class="text-sm text-slate-500 mt-1.5">
-            Minimal diperlukan 2 data saham yang sudah dinormalisasi untuk menghitung nilai Elbow.
-          </p>
-          <div class="mt-5">
-            <a
-              href="../normalisasi/index.php"
-              class="inline-flex items-center justify-center rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold px-5 py-2.5 transition">
-              Kembali ke Normalisasi
-            </a>
-          </div>
-        </section>
-
-      <?php else: ?>
-
-        <!-- Grafik Elbow -->
-        <section class="sc-card bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-7 shadow-xs">
-          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-5">
+      <section aria-label="Statistik Utama" class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <a
+          href="../saham/index.php"
+          class="sc-card group bg-white rounded-2xl border border-slate-200/90 p-6 shadow-xs hover:border-indigo-300 hover:shadow-md transition-all">
+          <div class="flex items-start justify-between">
             <div>
-              <h2 class="text-lg font-bold text-slate-900">
-                Grafik Elbow
-              </h2>
-              <p class="text-sm text-slate-500 mt-0.5">
-                Hubungan jumlah cluster (K) terhadap nilai SSE pada data ternormalisasi.
+              <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                Total Data Saham
+              </p>
+              <p class="text-3xl sm:text-4xl font-bold text-slate-900 mt-2 tabular-nums">
+                <?= e((string) $totalSaham); ?>
               </p>
             </div>
-            <span class="inline-flex items-center rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700 self-start sm:self-auto tabular-nums">
-              <?= e((string) count($data)); ?> Data Ternormalisasi
+            <span class="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 ring-1 ring-indigo-100 group-hover:bg-indigo-600 group-hover:text-white transition-colors text-lg font-bold">
+              ∑
             </span>
           </div>
-
-          <div class="relative h-80 rounded-xl border border-slate-200/70 bg-slate-50/40 p-3">
-            <canvas id="elbowChart"></canvas>
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+            <span>Emiten siap diproses</span>
+            <span class="font-medium text-indigo-600 group-hover:translate-x-0.5 transition-transform">Kelola data →</span>
           </div>
-        </section>
+        </a>
 
-        <!-- Tabel SSE -->
-        <section class="sc-table-panel bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
-          <div class="px-6 py-5 border-b border-slate-200/80">
+        <a
+          href="../clustering/index.php"
+          class="sc-card group bg-white rounded-2xl border border-slate-200/90 p-6 shadow-xs hover:border-emerald-300 hover:shadow-md transition-all">
+          <div class="flex items-start justify-between">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                Jumlah Cluster (K)
+              </p>
+              <p class="text-3xl sm:text-4xl font-bold text-slate-900 mt-2 tabular-nums">
+                <?= e((string) $totalCluster); ?>
+              </p>
+            </div>
+            <span class="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 ring-1 ring-emerald-100 group-hover:bg-emerald-600 group-hover:text-white transition-colors text-lg font-bold">
+              K
+            </span>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+            <span>Centroid &amp; model aktif</span>
+            <span class="font-medium text-emerald-600 group-hover:translate-x-0.5 transition-transform">Lihat proses →</span>
+          </div>
+        </a>
+
+        <a
+          href="../hasil/index.php"
+          class="sc-card group bg-white rounded-2xl border border-slate-200/90 p-6 shadow-xs hover:border-amber-300 hover:shadow-md transition-all">
+          <div class="flex items-start justify-between">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                Hasil Clustering
+              </p>
+              <p class="text-3xl sm:text-4xl font-bold text-slate-900 mt-2 tabular-nums">
+                <?= e((string) $totalHasil); ?>
+              </p>
+            </div>
+            <span class="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-amber-50 text-amber-600 ring-1 ring-amber-100 group-hover:bg-amber-600 group-hover:text-white transition-colors text-lg font-bold">
+              #
+            </span>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+            <span>Saham terpetakan ke cluster</span>
+            <span class="font-medium text-amber-600 group-hover:translate-x-0.5 transition-transform">Buka hasil →</span>
+          </div>
+        </a>
+      </section>
+
+      <section class="bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-7 shadow-xs">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+          <div>
             <h2 class="text-lg font-bold text-slate-900">
-              Hasil Perhitungan Elbow
+              Alur Proses &amp; Modul Sistem
             </h2>
             <p class="text-sm text-slate-500 mt-0.5">
-              Rincian nilai SSE untuk tiap kandidat jumlah cluster.
+              Ikuti tahapan dari persiapan data hingga evaluasi dan hasil akhir cluster.
             </p>
           </div>
 
-          <div class="overflow-x-auto">
-            <table class="w-full text-sm text-left">
-              <thead class="bg-slate-50/80 border-b border-slate-200 text-xs uppercase tracking-wider text-slate-500">
-                <tr>
-                  <th class="px-6 py-3.5 font-semibold w-16">No</th>
-                  <th class="px-6 py-3.5 font-semibold">Jumlah Cluster (K)</th>
-                  <th class="px-6 py-3.5 font-semibold text-right">SSE</th>
-                </tr>
-              </thead>
-
-              <tbody class="divide-y divide-slate-200/70">
-                <?php foreach ($hasilElbow as $index => $hasil): ?>
-                  <tr class="hover:bg-slate-50/90 transition-colors">
-                    <td class="px-6 py-4 text-slate-500 tabular-nums">
-                      <?= e((string) ($index + 1)); ?>
-                    </td>
-
-                    <td class="px-6 py-4">
-                      <span class="inline-flex items-center rounded-lg bg-slate-100 px-2.5 py-1 font-bold text-slate-900 tabular-nums">
-                        K = <?= e((string) $hasil['k']); ?>
-                      </span>
-                    </td>
-
-                    <td class="px-6 py-4 text-right font-semibold text-indigo-700 tabular-nums">
-                      <?= e(formatNumber($hasil['sse'], 6)); ?>
-                    </td>
-                  </tr>
-                <?php endforeach; ?>
-              </tbody>
-            </table>
+          <!-- Filter modul ditangani oleh assets/js/app.js -->
+          <div class="inline-flex rounded-xl bg-slate-100 p-1 self-start" role="group" aria-label="Filter Modul">
+            <button
+              type="button"
+              data-filter-module="all"
+              class="sc-filter-btn is-active px-3 py-1.5 text-xs font-semibold rounded-lg transition">
+              Semua (7)
+            </button>
+            <button
+              type="button"
+              data-filter-module="ready"
+              class="sc-filter-btn px-3 py-1.5 text-xs font-semibold rounded-lg transition">
+              Siap / Aktif
+            </button>
           </div>
-        </section>
-
-        <!-- Interpretasi -->
-        <section class="sc-card bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-7 shadow-xs">
-          <h2 class="text-lg font-bold text-slate-900">
-            Interpretasi
-          </h2>
-          <p class="text-sm text-slate-500 mt-1.5 leading-relaxed">
-            Nilai SSE cenderung menurun seiring bertambahnya jumlah cluster. Nilai K yang dipilih sebagai acuan K-Means biasanya berada pada titik ketika penurunan SSE mulai melandai secara signifikan dibanding kenaikan K sebelumnya.
-          </p>
-          <p class="text-sm text-slate-500 mt-3 leading-relaxed">
-            Gunakan hasil perhitungan ini sebagai pertimbangan awal sebelum menjalankan proses pada modul K-Means Clustering.
-          </p>
-        </section>
-
-        <!-- Navigasi Bawah -->
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pt-1">
-          <a
-            href="../normalisasi/index.php"
-            class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-slate-900 transition">
-            <span>←</span>
-            <span>Kembali ke Normalisasi</span>
-          </a>
-
-          <a
-            href="../clustering/index.php"
-            class="inline-flex items-center justify-center rounded-xl bg-slate-900 hover:bg-indigo-600 text-white text-sm font-semibold px-5 py-3 shadow-xs transition">
-            Lanjut ke K-Means →
-          </a>
         </div>
 
-      <?php endif; ?>
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+          <?php foreach ($pipelineSteps as $item): ?>
+            <a
+              href="<?= e($item['url']); ?>"
+              data-module-ready="<?= $item['ready'] ? '1' : '0'; ?>"
+              class="sc-module-card group relative flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-white p-5 hover:border-indigo-300 hover:shadow-sm transition-all">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-3">
+                  <span class="inline-flex items-center justify-center rounded-lg bg-slate-900 text-white text-xs font-bold px-2.5 py-1 tabular-nums group-hover:bg-indigo-600 transition-colors">
+                    STEP <?= e($item['step']); ?>
+                  </span>
+                  <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium <?= $item['ready'] ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/70' : 'bg-slate-100 text-slate-600 ring-1 ring-slate-200'; ?>">
+                    <span class="h-1.5 w-1.5 rounded-full <?= $item['ready'] ? 'bg-emerald-500' : 'bg-slate-400'; ?>"></span>
+                    <?= e($item['badge']); ?>
+                  </span>
+                </div>
+
+                <h3 class="text-base font-semibold text-slate-900 group-hover:text-indigo-600 transition-colors">
+                  <?= e($item['title']); ?>
+                </h3>
+
+                <p class="text-sm text-slate-500 mt-1.5 leading-relaxed">
+                  <?= e($item['desc']); ?>
+                </p>
+              </div>
+
+              <div class="mt-4 pt-3 border-t border-slate-200/70 flex items-center justify-between text-xs font-medium text-slate-600 group-hover:text-indigo-600">
+                <span>Masuk modul</span>
+                <span class="group-hover:translate-x-1 transition-transform">→</span>
+              </div>
+            </a>
+          <?php endforeach; ?>
+        </div>
+      </section>
 
     </div>
   </main>
-
 </div>
 
-<!-- Chart.js -->
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
-<script>
-  const elbowLabels = <?= json_encode($labelGrafik); ?>;
-  const elbowData = <?= json_encode($dataGrafik); ?>;
-  const canvas = document.getElementById('elbowChart');
-
-  if (canvas) {
-    new Chart(canvas, {
-      type: 'line',
-      data: {
-        labels: elbowLabels,
-        datasets: [{
-          label: 'SSE',
-          data: elbowData,
-          borderColor: '#4f46e5',
-          backgroundColor: 'rgba(79, 70, 229, 0.12)',
-          pointBackgroundColor: '#4f46e5',
-          pointBorderColor: '#ffffff',
-          pointBorderWidth: 2,
-          borderWidth: 2.5,
-          tension: 0.25,
-          pointRadius: 5,
-          pointHoverRadius: 7
-        }]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        scales: {
-          y: {
-            beginAtZero: true,
-            grid: {
-              color: 'rgba(148, 163, 184, 0.2)'
-            },
-            title: {
-              display: true,
-              text: 'SSE',
-              color: '#334155',
-              font: {
-                weight: '600'
-              }
-            }
-          },
-          x: {
-            grid: {
-              display: false
-            },
-            title: {
-              display: true,
-              text: 'Jumlah Cluster (K)',
-              color: '#334155',
-              font: {
-                weight: '600'
-              }
-            }
-          }
-        },
-        plugins: {
-          legend: {
-            display: true
-          }
-        }
-      }
-    });
-  }
-</script>
-
-<?php require_once '../../includes/footer.php'; ?>
+<?php
+require_once '../../includes/footer.php';
+?>

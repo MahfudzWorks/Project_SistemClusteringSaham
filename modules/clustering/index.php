@@ -9,11 +9,7 @@ requireLogin();
 $pageTitle = 'K-Means Clustering';
 $basePath  = '../../';
 
-/*
-|--------------------------------------------------------------------------
-| Ambil data normalisasi
-|--------------------------------------------------------------------------
-*/
+// Ambil data normalisasi digabung info saham untuk tabel input
 $stmt = $conn->query("
     SELECT
         n.id_saham,
@@ -29,11 +25,6 @@ $stmt = $conn->query("
 
 $dataNormalisasi = $stmt->fetchAll();
 
-/*
-|--------------------------------------------------------------------------
-| Ambil cluster yang sudah tersedia
-|--------------------------------------------------------------------------
-*/
 $stmt = $conn->query("
     SELECT
         id_cluster,
@@ -45,11 +36,7 @@ $stmt = $conn->query("
 
 $dataCluster = $stmt->fetchAll();
 
-/*
-|--------------------------------------------------------------------------
-| Jumlah data & validasi nilai K
-|--------------------------------------------------------------------------
-*/
+// Batasi nilai K ke rentang 2..10 dan tidak melebihi jumlah saham
 $totalData = count($dataNormalisasi);
 $defaultK  = 3;
 
@@ -83,7 +70,6 @@ require_once '../../includes/header.php';
 
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
 
-      <!-- Top Header -->
       <section class="bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-7 shadow-xs">
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
           <div>
@@ -114,7 +100,6 @@ require_once '../../includes/header.php';
         </div>
       </section>
 
-      <!-- Informasi Proses K-Means -->
       <section class="sc-card bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-7 shadow-xs">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
@@ -134,7 +119,6 @@ require_once '../../includes/header.php';
 
       <?php if ($totalData < 2): ?>
 
-        <!-- Data Belum Mencukupi -->
         <section class="sc-card bg-white rounded-2xl border border-slate-200/90 p-12 text-center shadow-xs">
           <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400 text-lg font-bold">
             ∅
@@ -156,7 +140,6 @@ require_once '../../includes/header.php';
 
       <?php else: ?>
 
-        <!-- Form Penentuan Nilai K -->
         <section class="sc-card bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-7 shadow-xs">
           <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
             <div>
@@ -202,7 +185,6 @@ require_once '../../includes/header.php';
           </div>
         </section>
 
-        <!-- Tabel Data Normalisasi -->
         <section class="sc-table-panel bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
           <div class="px-6 py-5 border-b border-slate-200/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>

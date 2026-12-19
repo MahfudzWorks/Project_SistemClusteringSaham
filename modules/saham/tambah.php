@@ -31,6 +31,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   } elseif (!is_numeric($per) || !is_numeric($pbv)) {
     $error = 'Nilai PER dan PBV harus berupa angka.';
   } else {
+    // Tolak kode emiten yang sudah ada di tabel saham
     $stmt = $conn->prepare("
         SELECT id_saham
         FROM saham
@@ -80,7 +81,6 @@ require_once '../../includes/header.php';
 
     <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
 
-      <!-- Top Header -->
       <section class="bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-7 shadow-xs">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
@@ -104,7 +104,6 @@ require_once '../../includes/header.php';
         </div>
       </section>
 
-      <!-- Form Card -->
       <section class="sc-card bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-8 shadow-xs">
         <?php if ($error !== ''): ?>
           <div class="mb-6 rounded-2xl border border-rose-200 bg-rose-50/90 px-5 py-4 text-rose-800">
@@ -116,7 +115,6 @@ require_once '../../includes/header.php';
 
         <form method="POST" class="space-y-6">
 
-          <!-- Kode Saham -->
           <div>
             <label
               for="kode_saham"
@@ -137,7 +135,6 @@ require_once '../../includes/header.php';
             </p>
           </div>
 
-          <!-- Nama Perusahaan -->
           <div>
             <label
               for="nama_perusahaan"
@@ -155,7 +152,6 @@ require_once '../../includes/header.php';
               class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-indigo-500 focus:outline-none transition">
           </div>
 
-          <!-- Grid PER & PBV -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
             <div>
               <label
@@ -198,7 +194,6 @@ require_once '../../includes/header.php';
             </div>
           </div>
 
-          <!-- Tombol Aksi -->
           <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 pt-4 border-t border-slate-100">
             <a
               href="index.php"
@@ -215,7 +210,6 @@ require_once '../../includes/header.php';
         </form>
       </section>
 
-      <!-- Navigasi Bawah -->
       <div class="flex items-center justify-between pt-1">
         <a
           href="../dashboard/index.php"

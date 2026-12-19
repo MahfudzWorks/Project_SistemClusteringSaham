@@ -9,11 +9,7 @@ requireLogin();
 $pageTitle = 'Hasil Clustering';
 $basePath  = '../../';
 
-/*
-|--------------------------------------------------------------------------
-| Ambil hasil clustering
-|--------------------------------------------------------------------------
-*/
+// Ambil rekap hasil cluster lengkap dengan fitur awal dan normalisasi
 $stmt = $conn->query("
     SELECT
         hc.id_hasil,
@@ -49,11 +45,7 @@ $stmt = $conn->query("
 
 $dataHasil = $stmt->fetchAll();
 
-/*
-|--------------------------------------------------------------------------
-| Kelompokkan berdasarkan cluster
-|--------------------------------------------------------------------------
-*/
+// Grupkan saham per cluster untuk kartu ringkasan
 $dataCluster = [];
 
 foreach ($dataHasil as $data) {
@@ -70,11 +62,6 @@ foreach ($dataHasil as $data) {
   $dataCluster[$idCluster]['data'][] = $data;
 }
 
-/*
-|--------------------------------------------------------------------------
-| Statistik
-|--------------------------------------------------------------------------
-*/
 $totalSaham   = count($dataHasil);
 $totalCluster = count($dataCluster);
 
@@ -88,7 +75,6 @@ require_once '../../includes/header.php';
   <main class="flex-1 min-w-0">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
 
-      <!-- Top Header -->
       <section class="bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-7 shadow-xs">
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
           <div>
@@ -124,7 +110,6 @@ require_once '../../includes/header.php';
         </div>
       </section>
 
-      <!-- Statistik -->
       <section aria-label="Statistik Hasil Clustering" class="grid grid-cols-1 md:grid-cols-2 gap-5">
         <div class="sc-card bg-white rounded-2xl border border-slate-200/90 p-6 shadow-xs">
           <div class="flex items-start justify-between">
@@ -167,7 +152,6 @@ require_once '../../includes/header.php';
 
       <?php if (empty($dataHasil)): ?>
 
-        <!-- Belum Ada Hasil -->
         <section class="sc-card bg-white rounded-2xl border border-slate-200/90 p-12 text-center shadow-xs">
           <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400 text-lg font-bold">
             ∅
@@ -189,7 +173,6 @@ require_once '../../includes/header.php';
 
       <?php else: ?>
 
-        <!-- Ringkasan Setiap Cluster -->
         <section class="space-y-4">
           <div>
             <h2 class="text-lg font-bold text-slate-900">
@@ -220,7 +203,6 @@ require_once '../../includes/header.php';
           </div>
         </section>
 
-        <!-- Tabel Hasil Clustering -->
         <section class="sc-table-panel bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
           <div class="px-6 py-5 border-b border-slate-200/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
@@ -299,7 +281,6 @@ require_once '../../includes/header.php';
 
       <?php endif; ?>
 
-      <!-- Navigasi Bawah -->
       <div class="flex flex-wrap items-center justify-between gap-4 pt-1">
         <a
           href="../dashboard/index.php"

@@ -9,14 +9,12 @@ requireLogin();
 $pageTitle = 'Dashboard';
 $basePath  = '../../';
 
-// ==========================================
-// Statistik Data
-// ==========================================
+// Hitung ringkasan data utama untuk KPI dan status alur
 $totalSaham    = (int) ($conn->query("SELECT COUNT(*) AS total FROM saham")->fetch()['total'] ?? 0);
 $totalCluster  = (int) ($conn->query("SELECT COUNT(*) AS total FROM cluster")->fetch()['total'] ?? 0);
 $totalHasil    = (int) ($conn->query("SELECT COUNT(*) AS total FROM hasil_cluster")->fetch()['total'] ?? 0);
 
-// Status kelengkapan pipeline (opsional, aman walau tabel kosong)
+// Daftar langkah pipeline; flag ready dipakai juga untuk filter modul di UI
 $pipelineSteps = [
   [
     'step'  => '01',
@@ -81,14 +79,11 @@ require_once '../../includes/header.php';
 
 <div class="flex min-h-screen bg-slate-50 text-slate-800">
 
-  <!-- Sidebar -->
   <?php require_once '../../includes/sidebar.php'; ?>
 
-  <!-- Main Content -->
   <main class="flex-1 min-w-0">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
 
-      <!-- Top Hero Header -->
       <section class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 text-white p-6 sm:p-8 shadow-sm border border-slate-800">
         <div class="sc-hero-glow" aria-hidden="true"></div>
         <div class="relative flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
@@ -120,9 +115,7 @@ require_once '../../includes/header.php';
         </div>
       </section>
 
-      <!-- KPI Statistics -->
       <section aria-label="Statistik Utama" class="grid grid-cols-1 md:grid-cols-3 gap-5">
-        <!-- Data Saham -->
         <a
           href="../saham/index.php"
           class="sc-card group bg-white rounded-2xl border border-slate-200/90 p-6 shadow-xs hover:border-indigo-300 hover:shadow-md transition-all">
@@ -145,7 +138,6 @@ require_once '../../includes/header.php';
           </div>
         </a>
 
-        <!-- Cluster -->
         <a
           href="../clustering/index.php"
           class="sc-card group bg-white rounded-2xl border border-slate-200/90 p-6 shadow-xs hover:border-emerald-300 hover:shadow-md transition-all">
@@ -168,7 +160,6 @@ require_once '../../includes/header.php';
           </div>
         </a>
 
-        <!-- Hasil Clustering -->
         <a
           href="../hasil/index.php"
           class="sc-card group bg-white rounded-2xl border border-slate-200/90 p-6 shadow-xs hover:border-amber-300 hover:shadow-md transition-all">
@@ -192,7 +183,6 @@ require_once '../../includes/header.php';
         </a>
       </section>
 
-      <!-- Alur Proses & Menu Sistem -->
       <section class="bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-7 shadow-xs">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
           <div>
@@ -204,7 +194,7 @@ require_once '../../includes/header.php';
             </p>
           </div>
 
-          <!-- Filter cepat di sisi klien (diatur via assets/js/app.js) -->
+          <!-- Filter modul ditangani oleh assets/js/app.js -->
           <div class="inline-flex rounded-xl bg-slate-100 p-1 self-start" role="group" aria-label="Filter Modul">
             <button
               type="button"

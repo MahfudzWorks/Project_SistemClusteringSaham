@@ -9,9 +9,6 @@ requireLogin();
 $error   = '';
 $success = '';
 
-// ==========================================
-// Proses Import
-// ==========================================
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   if (
     !isset($_FILES['file_csv']) ||
@@ -36,23 +33,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $successCount = 0;
         $skipCount    = 0;
 
+        // Parse CSV baris demi baris dalam satu transaksi
         try {
           $conn->beginTransaction();
 
           while (($row = fgetcsv($handle, 1000, ',')) !== false) {
             $rowNumber++;
 
-            // Lewati baris kosong
             if (count($row) === 1 && trim((string) ($row[0] ?? '')) === '') {
               continue;
             }
 
-            // Lewati header
+            // Baris pertama dianggap header kolom
             if ($rowNumber === 1) {
               continue;
             }
 
-            // Pastikan jumlah kolom benar
             if (count($row) < 4) {
               $skipCount++;
               continue;
@@ -78,6 +74,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
               continue;
             }
 
+            // Skip duplikat agar tidak menimpa data yang sudah ada
             $stmtCheck = $conn->prepare("
                 SELECT id_saham
                 FROM saham
@@ -143,10 +140,8 @@ require_once '../../includes/header.php';
 
 <div class="flex min-h-screen bg-slate-50 text-slate-800">
 
-  <!-- Sidebar -->
   <?php require_once '../../includes/sidebar.php'; ?>
 
-  <!-- Main Content -->
   <main class="flex-1 min-w-0">
     <?php
     if (file_exists('../../includes/navbar.php')) {
@@ -156,7 +151,6 @@ require_once '../../includes/header.php';
 
     <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
 
-      <!-- Top Header -->
       <section class="bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-7 shadow-xs">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
@@ -180,7 +174,6 @@ require_once '../../includes/header.php';
         </div>
       </section>
 
-      <!-- Alert Error -->
       <?php if ($error !== ''): ?>
         <div class="rounded-2xl border border-rose-200 bg-rose-50/90 px-5 py-4 text-rose-800 shadow-xs">
           <p class="text-sm font-medium">
@@ -189,7 +182,6 @@ require_once '../../includes/header.php';
         </div>
       <?php endif; ?>
 
-      <!-- Alert Success -->
       <?php if ($success !== ''): ?>
         <div class="rounded-2xl border border-emerald-200 bg-emerald-50/90 px-5 py-4 text-emerald-800 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <p class="text-sm font-medium">
@@ -203,14 +195,12 @@ require_once '../../includes/header.php';
         </div>
       <?php endif; ?>
 
-      <!-- Upload Card -->
       <section class="sc-card bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-8 shadow-xs">
         <form
           method="POST"
           enctype="multipart/form-data"
           class="space-y-6">
 
-          <!-- File Input -->
           <div>
             <label
               for="file_csv"
@@ -229,7 +219,6 @@ require_once '../../includes/header.php';
             </p>
           </div>
 
-          <!-- Format CSV -->
           <div class="rounded-xl border border-slate-200/90 bg-slate-50/70 p-5 space-y-3">
             <h2 class="text-sm font-bold text-slate-900">
               Format Kolom CSV
@@ -255,7 +244,6 @@ BMRI,Bank Mandiri Tbk,12.76,2.15</pre>
             </div>
           </div>
 
-          <!-- Catatan -->
           <div class="rounded-xl border border-slate-200/80 bg-white p-5">
             <p class="text-sm font-bold text-slate-900 mb-2">
               Catatan Import
@@ -268,7 +256,6 @@ BMRI,Bank Mandiri Tbk,12.76,2.15</pre>
             </ul>
           </div>
 
-          <!-- Tombol Aksi -->
           <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 pt-4 border-t border-slate-100">
             <a
               href="index.php"
@@ -285,7 +272,6 @@ BMRI,Bank Mandiri Tbk,12.76,2.15</pre>
         </form>
       </section>
 
-      <!-- Navigasi Bawah -->
       <div class="flex items-center justify-between pt-1">
         <a
           href="index.php"

@@ -6,9 +6,7 @@ require_once '../../includes/functions.php';
 
 requireLogin();
 
-// ==========================================
-// Ambil ID Saham
-// ==========================================
+// Validasi parameter ID sebelum query data saham
 $id_saham = $_GET['id'] ?? '';
 
 if (!is_numeric($id_saham)) {
@@ -17,9 +15,6 @@ if (!is_numeric($id_saham)) {
 
 $id_saham = (int) $id_saham;
 
-// ==========================================
-// Ambil Data Saham
-// ==========================================
 $stmt = $conn->prepare("
     SELECT
         id_saham,
@@ -39,9 +34,6 @@ if (!$saham) {
   redirect('index.php');
 }
 
-// ==========================================
-// Nilai Awal Form
-// ==========================================
 $kode_saham      = (string) $saham['kode_saham'];
 $nama_perusahaan = (string) $saham['nama_perusahaan'];
 $per             = (string) $saham['per'];
@@ -49,9 +41,6 @@ $pbv             = (string) $saham['pbv'];
 
 $error = '';
 
-// ==========================================
-// Proses Update
-// ==========================================
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   $kode_saham      = strtoupper(trim((string) ($_POST['kode_saham'] ?? '')));
   $nama_perusahaan = trim((string) ($_POST['nama_perusahaan'] ?? ''));
@@ -68,6 +57,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   } elseif (!is_numeric($per) || !is_numeric($pbv)) {
     $error = 'Nilai PER dan PBV harus berupa angka.';
   } else {
+    // Cegah duplikasi kode emiten pada record lain
     $stmt = $conn->prepare("
         SELECT id_saham
         FROM saham
@@ -115,10 +105,8 @@ require_once '../../includes/header.php';
 
 <div class="flex min-h-screen bg-slate-50 text-slate-800">
 
-  <!-- Sidebar -->
   <?php require_once '../../includes/sidebar.php'; ?>
 
-  <!-- Main Content -->
   <main class="flex-1 min-w-0">
     <?php
     if (file_exists('../../includes/navbar.php')) {
@@ -128,7 +116,6 @@ require_once '../../includes/header.php';
 
     <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
 
-      <!-- Top Header -->
       <section class="bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-7 shadow-xs">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
@@ -152,7 +139,6 @@ require_once '../../includes/header.php';
         </div>
       </section>
 
-      <!-- Form Card -->
       <section class="sc-card bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-8 shadow-xs">
         <?php if ($error !== ''): ?>
           <div class="mb-6 rounded-2xl border border-rose-200 bg-rose-50/90 px-5 py-4 text-rose-800">
@@ -164,7 +150,6 @@ require_once '../../includes/header.php';
 
         <form method="POST" class="space-y-6">
 
-          <!-- Kode Saham -->
           <div>
             <label
               for="kode_saham"
@@ -184,7 +169,6 @@ require_once '../../includes/header.php';
             </p>
           </div>
 
-          <!-- Nama Perusahaan -->
           <div>
             <label
               for="nama_perusahaan"
@@ -201,7 +185,6 @@ require_once '../../includes/header.php';
               class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-indigo-500 focus:outline-none transition">
           </div>
 
-          <!-- Grid PER & PBV -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
             <div>
               <label
@@ -242,7 +225,6 @@ require_once '../../includes/header.php';
             </div>
           </div>
 
-          <!-- Tombol Aksi -->
           <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 pt-4 border-t border-slate-100">
             <a
               href="index.php"
@@ -259,7 +241,6 @@ require_once '../../includes/header.php';
         </form>
       </section>
 
-      <!-- Navigasi Bawah -->
       <div class="flex items-center justify-between pt-1">
         <a
           href="index.php"
