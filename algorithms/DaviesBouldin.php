@@ -1,81 +1,42 @@
 <?php
 
-/**
- * Menghitung Euclidean Distance
- */
+// Hitung jarak Euclidean antar dua titik [PER, PBV]
 function euclideanDistanceDBI($point1, $point2)
 {
   $selisihPER = $point1[0] - $point2[0];
   $selisihPBV = $point1[1] - $point2[1];
 
-  return sqrt(
-    ($selisihPER * $selisihPER) +
-      ($selisihPBV * $selisihPBV)
-  );
+  return sqrt(($selisihPER * $selisihPER) + ($selisihPBV * $selisihPBV));
 }
 
-
-/**
- * Menghitung Davies-Bouldin Index
- *
- * $clusters:
- * [
- *     id_cluster => [
- *         [
- *             'kode_saham' => ...,
- *             'nama_perusahaan' => ...,
- *             'point' => [PER, PBV]
- *         ],
- *         ...
- *     ]
- * ]
- */
+// Hitung Davies-Bouldin Index dari struktur $clusters[id_cluster][] = ['kode_saham', 'nama_perusahaan', 'point' => [PER, PBV]]
 function calculateDaviesBouldin($clusters)
 {
-  /*
-    |--------------------------------------------------------------------------
-    | Hitung centroid setiap cluster
-    |--------------------------------------------------------------------------
-    */
-
+  // Hitung centroid tiap cluster
   $centroids = [];
 
   foreach ($clusters as $idCluster => $anggota) {
-
     $totalPER = 0;
     $totalPBV = 0;
-
     $jumlahAnggota = count($anggota);
 
     foreach ($anggota as $data) {
-
       $totalPER += $data['point'][0];
       $totalPBV += $data['point'][1];
     }
 
     if ($jumlahAnggota > 0) {
-
       $centroids[$idCluster] = [
         $totalPER / $jumlahAnggota,
-        $totalPBV / $jumlahAnggota
+        $totalPBV / $jumlahAnggota,
       ];
     }
   }
 
-
-  /*
-    |--------------------------------------------------------------------------
-    | Hitung Scatter / S(i)
-    |--------------------------------------------------------------------------
-    |
-    | S(i) = rata-rata jarak data terhadap centroid cluster
-    |
-    */
-
+  // Hitung scatter S(i): rata-rata jarak anggota ke centroid cluster-nya
   $scatter = [];
 
   foreach ($clusters as $idCluster => $anggota) {
-
     $jumlahAnggota = count($anggota);
 
     if ($jumlahAnggota === 0) {
@@ -85,123 +46,56 @@ function calculateDaviesBouldin($clusters)
     $totalJarak = 0;
 
     foreach ($anggota as $data) {
-
-      $totalJarak += euclideanDistanceDBI(
-        $data['point'],
-        $centroids[$idCluster]
-      );
+      $totalJarak += euclideanDistanceDBI($data['point'], $centroids[$idCluster]);
     }
 
-    $scatter[$idCluster] =
-      $totalJarak / $jumlahAnggota;
+    $scatter[$idCluster] = $totalJarak / $jumlahAnggota;
   }
 
-
-  /*
-    |--------------------------------------------------------------------------
-    | Hitung Davies-Bouldin Index
-    |--------------------------------------------------------------------------
-    */
-
+  // Hitung rasio R(i,j) = (S(i) + S(j)) / M(i,j) dan ambil maksimumnya per cluster
   $dbiPerCluster = [];
-
   $totalDBI = 0;
-
   $jumlahClusterValid = count($centroids);
 
-
   if ($jumlahClusterValid >= 2) {
-
     foreach ($centroids as $clusterA => $centroidA) {
-
       $nilaiTerbesar = 0;
 
-
       foreach ($centroids as $clusterB => $centroidB) {
-
-        /*
-                | Cluster yang sama tidak dibandingkan
-                */
+        // Lewati perbandingan dengan cluster yang sama
         if ($clusterA == $clusterB) {
           continue;
         }
 
+        // Jarak antar centroid M(i,j)
+        $jarakCentroid = euclideanDistanceDBI($centroidA, $centroidB);
 
-        /*
-                | Jarak antar centroid
-                */
-        $jarakCentroid = euclideanDistanceDBI(
-          $centroidA,
-          $centroidB
-        );
-
-
-        /*
-                | Hindari pembagian dengan nol
-                */
+        // Cegah pembagian dengan nol jika dua centroid berimpit
         if ($jarakCentroid == 0) {
           continue;
         }
 
+        $nilaiRasio = ($scatter[$clusterA] + $scatter[$clusterB]) / $jarakCentroid;
 
-        /*
-                | R(i,j)
-                |
-                | R(i,j) =
-                | (S(i) + S(j)) / M(i,j)
-                */
-        $nilaiRasio =
-          (
-            $scatter[$clusterA]
-            +
-            $scatter[$clusterB]
-          )
-          /
-          $jarakCentroid;
-
-
-        /*
-                | Ambil nilai R terbesar
-                */
         if ($nilaiRasio > $nilaiTerbesar) {
-
           $nilaiTerbesar = $nilaiRasio;
         }
       }
 
-
-      /*
-            | R(i) = nilai maksimum R(i,j)
-            */
-      $dbiPerCluster[$clusterA] =
-        $nilaiTerbesar;
-
-
+      $dbiPerCluster[$clusterA] = $nilaiTerbesar;
       $totalDBI += $nilaiTerbesar;
     }
 
-
-    /*
-        | DBI = rata-rata R(i)
-        */
-    $nilaiDBI =
-      $totalDBI / $jumlahClusterValid;
+    // Rata-rata R(i) sebagai nilai akhir DBI
+    $nilaiDBI = $totalDBI / $jumlahClusterValid;
   } else {
-
     $nilaiDBI = null;
   }
-
-
-  /*
-    |--------------------------------------------------------------------------
-    | Return hasil
-    |--------------------------------------------------------------------------
-    */
 
   return [
     'centroids' => $centroids,
     'scatter' => $scatter,
     'dbiPerCluster' => $dbiPerCluster,
-    'nilaiDBI' => $nilaiDBI
+    'nilaiDBI' => $nilaiDBI,
   ];
 }
