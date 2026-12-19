@@ -1,5 +1,4 @@
-/* StockCluster Custom Styles */
-
+/* Warna aksen utama aplikasi */
 :root {
   --sc-accent: #4f46e5;
   --sc-accent-soft: rgba(79, 70, 229, 0.14);
@@ -9,7 +8,7 @@ html {
   scroll-behavior: smooth;
 }
 
-/* Efek cahaya lembut pada banner dashboard */
+/* Glow dekoratif di pojok banner dashboard */
 .sc-hero-glow {
   position: absolute;
   top: -6rem;
@@ -21,7 +20,7 @@ html {
   pointer-events: none;
 }
 
-/* Animasi masuk ringan untuk kartu */
+/* Transisi muncul halus untuk panel dan kartu */
 @keyframes scFadeUp {
   from {
     opacity: 0;
@@ -39,7 +38,7 @@ html {
   animation: scFadeUp 0.28s ease-out both;
 }
 
-/* Tombol filter modul */
+/* State tombol filter modul */
 .sc-filter-btn {
   color: #475569;
   background-color: transparent;
@@ -56,7 +55,7 @@ html {
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
 }
 
-/* Header tabel yang bisa diurutkan di halaman Data Saham */
+/* Tombol sorting pada header tabel saham */
 .sc-sort-btn {
   display: inline-flex;
   align-items: center;

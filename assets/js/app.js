@@ -1,11 +1,11 @@
-// StockCluster UI Interactions
-
+// Inisialisasi interaksi UI tabel dan filter modul
 document.addEventListener("DOMContentLoaded", () => {
   initModuleFilter();
   initStockTableSearch();
   initStockTableSort();
 });
 
+// Filter kartu modul berdasarkan status siap pakai
 function initModuleFilter() {
   const filterButtons = document.querySelectorAll("[data-filter-module]");
   const moduleCards = document.querySelectorAll("[data-module-ready]");
@@ -29,6 +29,7 @@ function initModuleFilter() {
   });
 }
 
+// Susun ulang nomor urut baris yang sedang terlihat
 function refreshVisibleRowNumbers(tableBody) {
   const visibleRows = Array.from(
     tableBody.querySelectorAll("tr[data-stock-row]:not(.hidden)")
@@ -42,6 +43,7 @@ function refreshVisibleRowNumbers(tableBody) {
   });
 }
 
+// Pencarian real-time pada tabel saham
 function initStockTableSearch() {
   const searchInput =
     document.querySelector("[data-stock-search]") ||
@@ -87,6 +89,7 @@ function initStockTableSearch() {
   searchInput.addEventListener("search", applyFilter);
 }
 
+// Sorting kolom tabel saham (numerik maupun teks)
 function initStockTableSort() {
   const sortButtons = document.querySelectorAll("[data-sort-key]");
   const tableBody =
@@ -102,6 +105,7 @@ function initStockTableSort() {
       const currentDir = btn.getAttribute("data-sort-dir") || "none";
       const nextDir = currentDir === "asc" ? "desc" : "asc";
 
+      // Reset indikator sorting pada tombol lain
       sortButtons.forEach((otherBtn) => {
         otherBtn.setAttribute("data-sort-dir", "none");
         otherBtn.classList.remove("text-indigo-600");
@@ -135,16 +139,13 @@ function initStockTableSort() {
         tableBody.appendChild(row);
       });
 
-      if (emptyFilterRowExists(tableBody)) {
-        const emptyRow = tableBody.querySelector("[data-stock-empty-filter]");
-        if (emptyRow) tableBody.appendChild(emptyRow);
+      // Pertahankan baris kosong di posisi paling bawah
+      const emptyRow = tableBody.querySelector("[data-stock-empty-filter]");
+      if (emptyRow) {
+        tableBody.appendChild(emptyRow);
       }
 
       refreshVisibleRowNumbers(tableBody);
     });
   });
-}
-
-function emptyFilterRowExists(tableBody) {
-  return Boolean(tableBody.querySelector("[data-stock-empty-filter]"));
 }
